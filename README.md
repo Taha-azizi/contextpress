@@ -11,6 +11,7 @@
 - **`chat` · `rag_doc` · `agent`** — profiles tune filler, resolution, recency, and tool-turn handling for dialogue, RAG chunks, and agent threads.
 - **Which preset** — chat starts on `low`. A pasted chapter starts on `medium`. `high` is the small-prompt cut. The library default is still `medium`. See [Which preset to start with](#which-preset-to-start-with).
 - **Measured tradeoffs** — **222** local workloads, mostly chat ([method](https://github.com/Taha-azizi/contextpress/blob/dev/benchmarks/INFO_FIDELITY.md)): `low` **6.0%** token save / **1.6%** critical-fact loss; `medium` **22.7%** / **15.2%**; `high` **47.7%** / **27.3%** (weighted critical loss). Long prose is a separate study ([`benchmarks/LONGFORM.md`](https://github.com/Taha-azizi/contextpress/blob/dev/benchmarks/LONGFORM.md)): a pasted 8k chapter saves **6.1%** on `low` and **55.5%** on `medium` (asked sentence, numbers, and names **100%**). Chunked 8k `high` saves **61.2%** and keeps **95.2%** of the asked sentence. The question turn is byte-identical in **204/204** runs.
+- **0.7.10 raises the name pin cap again** — on `rag_doc` `medium`/`high`, dropped two-word names pin up to **240**. Past that, the line keeps the names whose sentence is closest to the question.
 - **0.7.8 raises the name pin cap** — on `rag_doc` `medium`/`high`, dropped two-word names pin up to **160**. The old cap of 40 was already full on the name-dense pages and unused on the rest.
 - **0.7.7 raises the number pin cap** — on `rag_doc` `medium`/`high`, dropped numbers pin up to **120**. URLs and ids stay at **40**.
 - **0.7.6 pins dropped names** — on `rag_doc` `medium`/`high`, a two-word name removed by trim or a sentence cut is listed once (`Kept names: …`, max 40), separate from the figure line.
@@ -470,7 +471,7 @@ Long chat histories inflate token usage, bury important facts (lost-in-the-middl
 
 ## Project status
 
-> **Actively stabilizing.** **0.6.x and 0.7.x are stable for Tier 1** (deterministic, offline NLP — no LLM required). Current release: **0.7.9** (preset guide; compressor unchanged from 0.7.8).
+> **Actively stabilizing.** **0.6.x and 0.7.x are stable for Tier 1** (deterministic, offline NLP — no LLM required). Current release: **0.7.10** (`rag_doc` pins up to 240 dropped names; overflow follows the question).
 >
 > - Tier 1 (`low` / `medium` / `high`) is the supported product surface. Behavior is covered by tests; numbers above come from the current fidelity corpus.
 > - **0.7.x** is performance and measurement (`elapsed_ms` on stats), not new compression stages.

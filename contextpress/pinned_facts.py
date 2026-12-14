@@ -9,6 +9,8 @@ from contextpress.critical_spans import extract_critical_spans, span_present
 from contextpress.models import Conversation, Turn, clone_turn
 from contextpress.namespans import extract_names, name_present
 from contextpress.normalizer import apply_text_to_turn, extract_text_for_processing
+from contextpress.strategies.recency import _split_sentences
+from contextpress.text_sim import tfidf_query_scores
 
 KEPT_FIGURES_LINE = "Kept figures:"
 KEPT_NAMES_LINE = "Kept names:"
@@ -16,9 +18,10 @@ KEPT_NAMES_LINE = "Kept names:"
 # left later figures unpinned (0.7.7). URLs and identifiers stay tighter.
 MAX_PINNED_NUMBERS = 120
 MAX_PINNED_OTHER = 40
-# 0.7.6 capped names at 40. On 20k `high` that cap is full for the name-dense
-# works and unused for the rest, so later names never appear (0.7.8).
-MAX_PINNED_NAMES = 160
+# 0.7.8 capped names at 160. One 20k page has 235 names, so the tail was
+# dropped (0.7.10). When a text still exceeds the cap, keep the names whose
+# sentence is closest to the question.
+MAX_PINNED_NAMES = 240
 _IS_NUMBER = re.compile(r"^(?:\d{4}-\d{2}-\d{2}|\d+\.\d+(?:\.\d+)*|\d{3,})$")
 
 
@@ -70,15 +73,42 @@ def _spans_to_pin(original_text: str, compressed_text: str) -> list[str]:
     return numbers + others
 
 
-def _names_to_pin(original_text: str, compressed_text: str) -> list[str]:
-    pins: list[str] = []
-    for name in extract_names(original_text):
-        if name_present(name, compressed_text):
-            continue
-        pins.append(name)
-        if len(pins) >= MAX_PINNED_NAMES:
-            break
-    return pins
+def _last_user_text(conversation: Conversation) -> str:
+    for turn in reversed(conversation.turns):
+        if turn.role == "user":
+            return extract_text_for_processing(turn)
+    return ""
+
+
+def _dropped_name_sentences(original_text: str, compressed_text: str) -> list[tuple[str, str]]:
+    """Dropped names with the first sentence that contained them, first-seen."""
+    sentences = _split_sentences(original_text)
+    if not sentences and original_text.strip():
+        sentences = [original_text]
+    found: list[tuple[str, str]] = []
+    seen: set[str] = set()
+    for sentence in sentences:
+        for name in extract_names(sentence):
+            if name in seen:
+                continue
+            seen.add(name)
+            if name_present(name, compressed_text):
+                continue
+            found.append((name, sentence))
+    return found
+
+
+def _names_to_pin(original_text: str, compressed_text: str, question: str) -> list[str]:
+    dropped = _dropped_name_sentences(original_text, compressed_text)
+    if len(dropped) <= MAX_PINNED_NAMES:
+        return [name for name, _sentence in dropped]
+    sentences = list(dict.fromkeys(sentence for _name, sentence in dropped))
+    score_by_sentence = dict(zip(sentences, tfidf_query_scores(question, sentences), strict=True))
+    ranked = sorted(
+        enumerate(dropped),
+        key=lambda pair: (-score_by_sentence[pair[1][1]], pair[0]),
+    )
+    return [name for _index, (name, _sentence) in ranked[:MAX_PINNED_NAMES]]
 
 
 def apply_pinned_facts(
@@ -94,7 +124,7 @@ def apply_pinned_facts(
     figures = _spans_to_pin(orig_text, comp_text)
     if figures:
         lines.append((KEPT_FIGURES_LINE, f"{KEPT_FIGURES_LINE} " + "; ".join(figures)))
-    kept_names = _names_to_pin(orig_text, comp_text)
+    kept_names = _names_to_pin(orig_text, comp_text, _last_user_text(original))
     if kept_names:
         lines.append((KEPT_NAMES_LINE, f"{KEPT_NAMES_LINE} " + "; ".join(kept_names)))
     if not lines:

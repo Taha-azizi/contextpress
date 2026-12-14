@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Narrative release notes (including **0.6.13**): [`RELEASES.md`](RELEASES.md).
 
+## [0.7.10] - 2026-12-14
+
+- **Pinned names** — on `rag_doc` `medium` / `high`, the `Kept names:` cap rises from **160** to **240**. That covers the 235-name page that still lost its tail at 160.
+- **Overflow** — when more names than 240 were dropped, the line keeps the names whose sentence is closest to the last user turn (TF-IDF cosine). Ties stay first-seen. Under the cap, order stays first-seen. Number and URL caps are unchanged.
+
 ## [0.7.9] - 2026-12-13
 
 - **Docs** — preset guide. Start chats on `low`. Start a pasted chapter on `medium`. Use `high` when the prompt has to be small. The default stays `medium`. No compressor change.

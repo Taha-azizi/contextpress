@@ -2,7 +2,7 @@
 
 Versions are **[SemVer](https://semver.org/)**. The canonical changelog is [`CHANGELOG.md`](CHANGELOG.md). This file is the GitHub-style narrative for maintainers cutting tags.
 
-**Current package version:** `0.7.9`
+**Current package version:** `0.7.10`
 
 Sources that must match before a PyPI upload (CI runs `python scripts/check_version.py`):
 
@@ -16,6 +16,23 @@ Sources that must match before a PyPI upload (CI runs `python scripts/check_vers
 | PyPI | `pip index versions contextpress` |
 
 Do not retag `main`/`dev` from a machine that has not verified the table above.
+
+---
+
+## 0.7.10 — 2026-12-14
+
+### Why this release
+
+The 160 name cap still dropped the tail of one 20k page (235 names). A relevance sort of those same 160 slots would not raise the pooled name score, because the score counts every name in the passage. Raising the cap is what moves that score. The sort is only the rule for a document that still exceeds 240.
+
+### Changes
+
+- `rag_doc` `medium` / `high`: `Kept names:` cap is **240**.
+- Over the cap, keep names whose sentence scores highest against the last user turn. Ties stay first-seen.
+- At or under the cap, order stays first-seen.
+- Number cap stays **120**. URLs, paths, and ids stay at **40**.
+
+Tag: `v0.7.10` (local until published)
 
 ---
 
