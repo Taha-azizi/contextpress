@@ -9,7 +9,8 @@
 
 - **Tier 1, no API key** — `ContextManager` runs deterministic NLP stages (structure, filler, repetition, recency, budget, …). Optional **Tier 2** via `llm_backend=` when you want semantic dedupe/summarize.
 - **`chat` · `rag_doc` · `agent`** — profiles tune filler, resolution, recency, and tool-turn handling for dialogue, RAG chunks, and agent threads.
-- **Measured tradeoffs** — **222** local workloads, mostly chat ([method](https://github.com/Taha-azizi/contextpress/blob/dev/benchmarks/INFO_FIDELITY.md)): `low` **6.0%** token save / **1.6%** critical-fact loss; `medium` **22.7%** / **15.2%**; `high` **47.7%** / **27.3%** (weighted critical loss). Long prose is a separate study ([`benchmarks/LONGFORM.md`](https://github.com/Taha-azizi/contextpress/blob/dev/benchmarks/LONGFORM.md)): a pasted 8k chapter saves **6.1%** on `low` and **57.2%** on `medium` (anchor words **100%**). Chunked 8k `high` saves **62.8%** and keeps **95.5%** of the asked sentence. The question turn is byte-identical in **204/204** runs.
+- **Which preset** — chat starts on `low`. A pasted chapter starts on `medium`. `high` is the small-prompt cut. The library default is still `medium`. See [Which preset to start with](#which-preset-to-start-with).
+- **Measured tradeoffs** — **222** local workloads, mostly chat ([method](https://github.com/Taha-azizi/contextpress/blob/dev/benchmarks/INFO_FIDELITY.md)): `low` **6.0%** token save / **1.6%** critical-fact loss; `medium` **22.7%** / **15.2%**; `high` **47.7%** / **27.3%** (weighted critical loss). Long prose is a separate study ([`benchmarks/LONGFORM.md`](https://github.com/Taha-azizi/contextpress/blob/dev/benchmarks/LONGFORM.md)): a pasted 8k chapter saves **6.1%** on `low` and **55.5%** on `medium` (asked sentence, numbers, and names **100%**). Chunked 8k `high` saves **61.2%** and keeps **95.2%** of the asked sentence. The question turn is byte-identical in **204/204** runs.
 - **0.7.8 raises the name pin cap** — on `rag_doc` `medium`/`high`, dropped two-word names pin up to **160**. The old cap of 40 was already full on the name-dense pages and unused on the rest.
 - **0.7.7 raises the number pin cap** — on `rag_doc` `medium`/`high`, dropped numbers pin up to **120**. URLs and ids stay at **40**.
 - **0.7.6 pins dropped names** — on `rag_doc` `medium`/`high`, a two-word name removed by trim or a sentence cut is listed once (`Kept names: …`, max 40), separate from the figure line.
@@ -71,7 +72,19 @@ By context type (`ContextManager(type=…)`):
 | **agent** (pretty tool JSON) | 5 | 11.3% → 2.7% | same (structure minify) | same |
 | **agent tools** (Glaive) | 8 | 0.2% → 0.0% | 1.1% → 0.0% | 5.7% → 4.4% |
 
-Typical chat (median fact loss): **0%** on `low`/`medium`, **33%** on `high`. Agents should stay on `low`; files get most of the win at `medium`; `high` is the long-chat lever.
+Typical chat (median fact loss): **0%** on `low`/`medium`, **33%** on `high`. Agents should stay on `low`.
+
+### Which preset to start with
+
+The library default is still **`medium`**. Pass `compression=` for the job in front of you.
+
+| Job | Start with | What the studies show |
+|-----|------------|------------------------|
+| **Chat** | `low` | About **6%** fewer tokens and **1.6%** critical-fact loss. Chat `medium` saves **23.5%** and loses **22.6%** of those facts, so the extra cut does not pay. |
+| **Pasted chapter or article** (`type="rag_doc"`) | `medium` | A pasted 8k chapter saves **55.5%** and keeps the asked sentence, the numbers, and the names. |
+| **Smallest prompt** | `high` | A pasted 8k chapter saves **95.2%**. On chat it drops about **45%** of critical facts. Use it when size matters more than the middle of the thread. |
+
+`recommend_preset()` still returns the mildest preset that fits a token budget. It does not change this starting point.
 
 ### Study summary and methodology
 
@@ -91,7 +104,7 @@ Typical chat (median fact loss): **0%** on `low`/`medium`, **33%** on `high`. Ag
 
 - Chat history, RAG chunks, or pretty-printed tool JSON is eating the window every call.
 - You want **deterministic**, offline, testable compression (Tier 1) before you pay for another model to summarize.
-- You can pick a preset: `low` for wording, `medium` if older turns can be shortened, `high` if mid-thread can be dropped.
+- You can pick a preset: `low` for chat, `medium` for a pasted chapter, `high` when the prompt has to be small. See [Which preset to start with](#which-preset-to-start-with).
 
 **Do not use it (or do not re-run it on the full prefix) when**
 
@@ -457,7 +470,7 @@ Long chat histories inflate token usage, bury important facts (lost-in-the-middl
 
 ## Project status
 
-> **Actively stabilizing.** **0.6.x and 0.7.x are stable for Tier 1** (deterministic, offline NLP — no LLM required). Current release: **0.7.8** (`rag_doc` pins up to 160 dropped names).
+> **Actively stabilizing.** **0.6.x and 0.7.x are stable for Tier 1** (deterministic, offline NLP — no LLM required). Current release: **0.7.9** (preset guide; compressor unchanged from 0.7.8).
 >
 > - Tier 1 (`low` / `medium` / `high`) is the supported product surface. Behavior is covered by tests; numbers above come from the current fidelity corpus.
 > - **0.7.x** is performance and measurement (`elapsed_ms` on stats), not new compression stages.

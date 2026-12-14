@@ -65,6 +65,7 @@ Same Tier-1 behavior as 0.6.14. The series is faster calls and better timing, no
 | **0.7.6** | Pin two-word names on a separate line (`Kept names: …`, max 40). Chunked 8k `high` names **44.7% → 89.6%**; 20k **33.3% → 73.2%**. Figure cap stays 40. |
 | **0.7.7** | Numbers, decimals, and ISO dates pin up to **120**. URLs, paths, and ids stay at **40**. Monolith 20k `high` numbers **84% → 100%**, save **98.0%**. Names stay at the 0.7.6 caps. |
 | **0.7.8** | Name cap **40 → 160**. Monolith 20k `high` names **45.8% → 90.2%** (save **97.2%**). Chunked 20k `high` names **73.2% → 100%**. |
+| **0.7.9** | Docs only. Start chats on `low`, a pasted chapter on `medium`, `high` when the prompt has to be small. Default stays `medium`. |
 
 Stay classical-NLP-first; keep optional LLM extras optional.
 

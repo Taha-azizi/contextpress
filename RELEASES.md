@@ -2,7 +2,7 @@
 
 Versions are **[SemVer](https://semver.org/)**. The canonical changelog is [`CHANGELOG.md`](CHANGELOG.md). This file is the GitHub-style narrative for maintainers cutting tags.
 
-**Current package version:** `0.7.8`
+**Current package version:** `0.7.9`
 
 Sources that must match before a PyPI upload (CI runs `python scripts/check_version.py`):
 
@@ -16,6 +16,21 @@ Sources that must match before a PyPI upload (CI runs `python scripts/check_vers
 | PyPI | `pip index versions contextpress` |
 
 Do not retag `main`/`dev` from a machine that has not verified the table above.
+
+---
+
+## 0.7.9 — 2026-12-13
+
+### Why this release
+
+The pin-cap series ended at 0.7.8. The remaining gap was which preset to start with. Chat `medium` saves about as many critical facts as it spends. A pasted chapter is the opposite: `medium` keeps the asked sentence, the numbers, and the names, and still cuts about half the tokens.
+
+### Changes
+
+- README: start chats on `low`, a pasted chapter on `medium`, and `high` only when the prompt has to be small.
+- The default stays `medium`. The compressor is unchanged from 0.7.8.
+
+Tag: `v0.7.9`
 
 ---
 

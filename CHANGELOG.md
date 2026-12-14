@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Narrative release notes (including **0.6.13**): [`RELEASES.md`](RELEASES.md).
 
+## [0.7.9] - 2026-12-13
+
+- **Docs** — preset guide. Start chats on `low`. Start a pasted chapter on `medium`. Use `high` when the prompt has to be small. The default stays `medium`. No compressor change.
+
 ## [0.7.8] - 2026-10-10
 
 - **Pinned names** — on `rag_doc` `medium` / `high`, the `Kept names:` cap rises from **40** to **160**. Order stays first-seen. Number and URL caps are unchanged. Chat and agent are unchanged.
