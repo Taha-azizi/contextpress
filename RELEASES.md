@@ -2,7 +2,7 @@
 
 Versions are **[SemVer](https://semver.org/)**. The canonical changelog is [`CHANGELOG.md`](CHANGELOG.md). This file is the GitHub-style narrative for maintainers cutting tags.
 
-**Current package version:** `0.7.10`
+**Current package version:** `0.7.11`
 
 Sources that must match before a PyPI upload (CI runs `python scripts/check_version.py`):
 
@@ -16,6 +16,22 @@ Sources that must match before a PyPI upload (CI runs `python scripts/check_vers
 | PyPI | `pip index versions contextpress` |
 
 Do not retag `main`/`dev` from a machine that has not verified the table above.
+
+---
+
+## 0.7.11 — 2026-12-15
+
+### Why this release
+
+0.7.10 raised the name cap to 240 and shipped without a new long-prose run. The published table was still the cap-160 result. The gate was: pasted 20k `high` names at least 98%, save at least 95%, and chunked `high` names, numbers, and the asked sentence holding.
+
+### Changes
+
+- No compressor change.
+- The 12-work study, re-run on 0.7.10: pasted 20k `high` names **100%** (was **90.2%**), save **97.1%** (was **97.2%**), info loss **0.4%** (was **7.0%**). Chunked 8k and 20k `high` names stay **100%**.
+- The study text no longer says figures outside the asked section are dropped.
+
+Tag: `v0.7.11`
 
 ---
 

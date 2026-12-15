@@ -90,7 +90,7 @@ are the parts of that loss.
 | 8k | `high` | 12 | 95.2% | 0.0% | 95.2% | 100.0% | 100.0% | 100.0% |
 | 20k | `low` | 10 | 6.9% | 0.4% | 6.6% | 96.3% | 100.0% | 99.9% |
 | 20k | `medium` | 10 | 55.8% | 0.3% | 55.5% | 96.3% | 100.0% | 100.0% |
-| 20k | `high` | 10 | 97.2% | 7.0% | 90.2% | 95.7% | 100.0% | 90.2% |
+| 20k | `high` | 10 | 97.1% | 0.4% | 96.7% | 95.7% | 100.0% | 100.0% |
 
 ## Where the tokens go (chunked, mean tokens removed per stage)
 
@@ -109,7 +109,7 @@ stay off on this profile.
 | 8k | `medium` | 0.0 | 413.5 | 143.7 | 0.0 | 761.6 |
 | 8k | `high` | 0.0 | 413.5 | 143.7 | 4284.2 | 206.0 |
 | 20k | `low` | 0.0 | 1218.2 | 0.0 | 0.0 | 0.0 |
-| 20k | `medium` | 0.0 | 1218.2 | 0.0 | 0.0 | 3204.3 |
+| 20k | `medium` | 0.0 | 1218.2 | 0.0 | 0.0 | 3204.2 |
 | 20k | `high` | 0.0 | 1218.2 | 0.0 | 14333.7 | 294.2 |
 
 ## Fiction vs nonfiction (chunked, 8k tokens)
@@ -146,7 +146,7 @@ mostly do not. `medium` and `high` no longer stay on this row.
 - **A pasted chapter gets `medium` and `high` inside the turn (0.7.3).**
   A `rag_doc` turn over 1,500 tokens that is not the question is cut
   to sentences that match the question, plus a lead. Monolith 8k mean
-  save is `low` **6.1%**, `medium` **55.5%** (anchor 100.0%), `high` **95.2%**. Monolith 20k `high` is **97.2%** save
+  save is `low` **6.1%**, `medium` **55.5%** (anchor 100.0%), `high` **95.2%**. Monolith 20k `high` is **97.1%** save
   with anchor 95.7%. `high` keeps a two-sentence lead plus matches. Passage numbers
   are 100.0% at 20k.
 - **Chunk the passage and `medium` starts to move, with a wide spread.**
@@ -162,8 +162,8 @@ mostly do not. `medium` and `high` no longer stay on this row.
   Mean save rises **37.4%** → **61.2%** → **78.8%**.
   Trim also keeps a section whose best sentence matches the question.
   Anchor retention is 99.4% at 2k, 95.2% at 8k, and 96.3% at 20k.
-  Passage numbers kept are 100.0% at 8k and 100.0% at 20k. Figures outside that
-  section are still dropped.
+  Passage numbers kept are 100.0% at 8k and 100.0% at 20k.
+  Dropped figures and names are pinned back onto the compressed turn.
 - **Use this corpus for a pasted chapter, and the 222-item study for chat.**
   On a pasted chapter, `low` is still about 6%. `medium` and `high`
   now cut inside that one turn. Chunked `high` is still a middle-cut.
@@ -178,7 +178,7 @@ mostly do not. `medium` and `high` no longer stay on this row.
   a third of the sentences, including every sentence whose TF-IDF
   similarity to the question is at least 0.3, plus a four-sentence
   lead. **Monolith `high`** keeps that relevant set and a
-  two-sentence lead, so figures outside those sentences are dropped.
+  two-sentence lead. Dropped numbers and names are pinned back onto that turn.
 - **Anchor retention** checks the sentence the question points at.
   **Number retention** checks the whole passage, including sections
   the preset is allowed to summarize or drop.

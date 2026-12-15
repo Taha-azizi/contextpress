@@ -348,18 +348,18 @@ def _run_one(
         "token_delta_by_stage": dict(stats.token_delta_by_stage),
         "anchor_words": len(words),
         "anchor_retained": _whole_word_hits(words, out_body),
-        "anchor_retention_pct": round(100.0 * _whole_word_hits(words, out_body) / len(words), 2)
-        if words
-        else None,
+        "anchor_retention_pct": (
+            round(100.0 * _whole_word_hits(words, out_body) / len(words), 2) if words else None
+        ),
         "numbers_total": len(uniq_nums),
         "numbers_retained": sum(1 for n in uniq_nums if n in out_body),
         "names_total": len(found_names),
         "names_retained": names_kept(found_names, out_body),
-        "number_retention_pct": round(
-            100.0 * sum(1 for n in uniq_nums if n in out_body) / len(uniq_nums), 2
-        )
-        if uniq_nums
-        else None,
+        "number_retention_pct": (
+            round(100.0 * sum(1 for n in uniq_nums if n in out_body) / len(uniq_nums), 2)
+            if uniq_nums
+            else None
+        ),
         "question_intact": q_out == question,
         "system_intact": (result.messages[0].get("content") if result.messages else "") == SYSTEM,
     }
@@ -419,8 +419,10 @@ def _kpi_bits(sub: list[dict[str, Any]]) -> tuple[str, str, str]:
     save = statistics.fmean(float(r["token_savings_pct"]) for r in sub)
     loss = pooled_loss(sub, _FACT_PAIRS)
     combo = None if loss is None else fact_adjusted(save, loss)
-    return _fmt(round(save, 1), "%"), _fmt(None if loss is None else round(loss, 1), "%"), _fmt(
-        None if combo is None else round(combo, 1), "%"
+    return (
+        _fmt(round(save, 1), "%"),
+        _fmt(None if loss is None else round(loss, 1), "%"),
+        _fmt(None if combo is None else round(combo, 1), "%"),
     )
 
 
@@ -517,8 +519,8 @@ def _findings(rows: list[dict[str, Any]]) -> list[str]:
         f"{_fmt(ch8h['mean_anchor'], '%')} at 8k, and "
         f"{_fmt(ch20h['mean_anchor'], '%')} at 20k.",
         f"  Passage numbers kept are {_fmt(ch8h['mean_numbers'], '%')} at 8k and "
-        f"{_fmt(ch20h['mean_numbers'], '%')} at 20k. Figures outside that",
-        "  section are still dropped.",
+        f"{_fmt(ch20h['mean_numbers'], '%')} at 20k.",
+        "  Dropped figures and names are pinned back onto the compressed turn.",
         "- **Use this corpus for a pasted chapter, and the 222-item study for chat.**",
         "  On a pasted chapter, `low` is still about 6%. `medium` and `high`",
         "  now cut inside that one turn. Chunked `high` is still a middle-cut.",
@@ -676,9 +678,7 @@ def _write_report(
                 and r["preset"] == preset
             ]
             save_s, loss_s, combo_s = _kpi_bits(sub)
-            lines.append(
-                f"| {kind} | `{preset}` | {len(sub)} | {save_s} | {loss_s} | {combo_s} |"
-            )
+            lines.append(f"| {kind} | `{preset}` | {len(sub)} | {save_s} | {loss_s} | {combo_s} |")
 
     # Contracts
     q_bad = [r for r in rows if not r["question_intact"]]
@@ -736,7 +736,7 @@ def _write_report(
             "  a third of the sentences, including every sentence whose TF-IDF",
             "  similarity to the question is at least 0.3, plus a four-sentence",
             "  lead. **Monolith `high`** keeps that relevant set and a",
-            "  two-sentence lead, so figures outside those sentences are dropped.",
+            "  two-sentence lead. Dropped numbers and names are pinned back onto that turn.",
             "- **Anchor retention** checks the sentence the question points at.",
             "  **Number retention** checks the whole passage, including sections",
             "  the preset is allowed to summarize or drop.",

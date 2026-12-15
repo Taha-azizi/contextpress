@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Narrative release notes (including **0.6.13**): [`RELEASES.md`](RELEASES.md).
 
+## [0.7.11] - 2026-12-15
+
+- **Measured** — re-ran the 12-work long-prose study on the 0.7.10 compressor. No stage change. Pasted 20k `high` names **90.2% → 100%**, save **97.2% → 97.1%**, info loss **7.0% → 0.4%**, anchor **95.7%**. Chunked 8k `high` stays names **100%**, numbers **100%**, anchor **95.2%**, save **61.2%**. Chunked 20k `high` stays names **100%**, save **78.9%**.
+- **Report** — `benchmarks/LONGFORM.md` now says dropped figures and names are pinned back. The old line said they were still dropped.
+
 ## [0.7.10] - 2026-12-14
 
 - **Pinned names** — on `rag_doc` `medium` / `high`, the `Kept names:` cap rises from **160** to **240**. That covers the 235-name page that still lost its tail at 160.
