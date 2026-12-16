@@ -15,7 +15,10 @@ CONTEXTPRESS BEHAVIOR CONTRACT
    On ``rag_doc``, trim also keeps a turn whose best sentence has TF-IDF cosine
    >= 0.3 against the last user turn.
 7. Resolution requires BOTH sides in chat mode. One side is not enough.
-8. In repetition detection, the MORE RECENT turn ALWAYS wins.
+8. In repetition detection, the MORE RECENT turn wins. On ``rag_doc``, the
+   last user turn and a turn whose best sentence scores at least 0.3 against
+   that question are kept; the duplicate is dropped instead. If both turns
+   are kept that way, neither is dropped.
 9. Tier 1 (no LLM) behavior is ALWAYS deterministic. Tests must pass consistently.
 10. LLM backend failures fall back to Tier 1 and emit a warning.
 11. token_budget=None means run all stages but skip budget enforcement.

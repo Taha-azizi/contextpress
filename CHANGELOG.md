@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Narrative release notes (including **0.6.13**): [`RELEASES.md`](RELEASES.md).
 
+## [0.7.12] - 2026-12-15
+
+- **Repetition** — on `rag_doc`, a duplicate no longer wins over the section the question points at. The last user turn and a turn whose best sentence scores at least 0.3 against it are kept. The other copy is dropped. If both copies match, neither is dropped. Chat and agent still keep the more recent turn.
+- **Measured** — chunked 8k `high` anchor **95.2% → 98.7%**, save **61.2% → 61.3%**, names **100%**. Chunked 8k `low` anchor **96.4% → 100%**. The same `low` cell names **98.5% → 96.6%**, because `low` does not pin and the dropped copy can hold names the asked section does not.
+
 ## [0.7.11] - 2026-12-15
 
 - **Measured** — re-ran the 12-work long-prose study on the 0.7.10 compressor. No stage change. Pasted 20k `high` names **90.2% → 100%**, save **97.2% → 97.1%**, info loss **7.0% → 0.4%**, anchor **95.7%**. Chunked 8k `high` stays names **100%**, numbers **100%**, anchor **95.2%**, save **61.2%**. Chunked 20k `high` stays names **100%**, save **78.9%**.

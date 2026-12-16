@@ -2,7 +2,7 @@
 
 Versions are **[SemVer](https://semver.org/)**. The canonical changelog is [`CHANGELOG.md`](CHANGELOG.md). This file is the GitHub-style narrative for maintainers cutting tags.
 
-**Current package version:** `0.7.11`
+**Current package version:** `0.7.12`
 
 Sources that must match before a PyPI upload (CI runs `python scripts/check_version.py`):
 
@@ -16,6 +16,22 @@ Sources that must match before a PyPI upload (CI runs `python scripts/check_vers
 | PyPI | `pip index versions contextpress` |
 
 Do not retag `main`/`dev` from a machine that has not verified the table above.
+
+---
+
+## 0.7.12 — 2026-12-15
+
+### Why this release
+
+On a chunked article, repetition dropped the earlier of two similar sections. The question quotes that earlier section, so the asked sentence left the prompt and a later copy stayed. French Revolution at 8k kept **57%** of the asked sentence on `low`, `medium`, and `high`.
+
+### Changes
+
+- `rag_doc` repetition keeps the last user turn and any turn whose best sentence scores at least 0.3 against it. The other duplicate is dropped.
+- Chat and agent are unchanged.
+- Chunked 8k `high` anchor **95.2% → 98.7%** at **61.3%** save. Chunked 8k `low` anchor **96.4% → 100%**. Names on that `low` cell **98.5% → 96.6%**.
+
+Tag: `v0.7.12` (local until published)
 
 ---
 

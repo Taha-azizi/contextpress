@@ -68,6 +68,7 @@ Same Tier-1 behavior as 0.6.14. The series is faster calls and better timing, no
 | **0.7.9** | Docs only. Start chats on `low`, a pasted chapter on `medium`, `high` when the prompt has to be small. Default stays `medium`. |
 | **0.7.10** | Name cap **160 → 240**. Overflow keeps the names whose sentence is closest to the question. |
 | **0.7.11** | No compressor change. Long-prose rerun: pasted 20k `high` names **90.2% → 100%**, save **97.1%**. |
+| **0.7.12** | `rag_doc` repetition keeps the section the question points at. Chunked 8k `high` anchor **95.2% → 98.7%**, save **61.3%**. |
 
 Stay classical-NLP-first; keep optional LLM extras optional.
 

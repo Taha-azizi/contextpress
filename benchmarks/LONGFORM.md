@@ -71,9 +71,9 @@ are the parts of that loss.
 | 2k | `low` | 12 | 3.9% | 0.3% | 3.6% | 99.4% | 100.0% | 100.0% |
 | 2k | `medium` | 12 | 11.9% | 0.3% | 11.6% | 99.4% | 100.0% | 100.0% |
 | 2k | `high` | 12 | 37.4% | 0.3% | 37.1% | 99.4% | 100.0% | 100.0% |
-| 8k | `low` | 12 | 7.0% | 1.2% | 5.8% | 96.4% | 100.0% | 98.5% |
-| 8k | `medium` | 12 | 16.1% | 0.4% | 15.7% | 96.4% | 100.0% | 100.0% |
-| 8k | `high` | 12 | 61.2% | 0.7% | 60.6% | 95.2% | 100.0% | 100.0% |
+| 8k | `low` | 12 | 7.0% | 1.8% | 5.2% | 100.0% | 100.0% | 96.6% |
+| 8k | `medium` | 12 | 16.1% | 0.0% | 16.1% | 100.0% | 100.0% | 100.0% |
+| 8k | `high` | 12 | 61.3% | 0.3% | 61.0% | 98.7% | 100.0% | 100.0% |
 | 20k | `low` | 10 | 6.1% | 0.4% | 5.7% | 96.3% | 100.0% | 99.9% |
 | 20k | `medium` | 10 | 21.8% | 0.3% | 21.6% | 96.3% | 100.0% | 100.0% |
 | 20k | `high` | 10 | 78.9% | 0.3% | 78.6% | 96.3% | 100.0% | 100.0% |
@@ -105,11 +105,11 @@ stay off on this profile.
 | 2k | `low` | 0.0 | 78.3 | 0.0 | 0.0 | 0.0 |
 | 2k | `medium` | 0.0 | 78.3 | 0.0 | 0.0 | 165.3 |
 | 2k | `high` | 0.0 | 78.3 | 0.0 | 638.7 | 72.8 |
-| 8k | `low` | 0.0 | 413.5 | 143.7 | 0.0 | 0.0 |
-| 8k | `medium` | 0.0 | 413.5 | 143.7 | 0.0 | 761.6 |
-| 8k | `high` | 0.0 | 413.5 | 143.7 | 4284.2 | 206.0 |
+| 8k | `low` | 0.0 | 413.5 | 149.3 | 0.0 | 0.0 |
+| 8k | `medium` | 0.0 | 413.5 | 149.3 | 0.0 | 761.6 |
+| 8k | `high` | 0.0 | 413.5 | 149.3 | 4284.2 | 206.0 |
 | 20k | `low` | 0.0 | 1218.2 | 0.0 | 0.0 | 0.0 |
-| 20k | `medium` | 0.0 | 1218.2 | 0.0 | 0.0 | 3204.2 |
+| 20k | `medium` | 0.0 | 1218.2 | 0.0 | 0.0 | 3204.3 |
 | 20k | `high` | 0.0 | 1218.2 | 0.0 | 14333.7 | 294.2 |
 
 ## Fiction vs nonfiction (chunked, 8k tokens)
@@ -119,9 +119,9 @@ stay off on this profile.
 | fiction | `low` | 5 | 7.2% | 0.3% | 6.9% |
 | fiction | `medium` | 5 | 24.3% | 0.0% | 24.3% |
 | fiction | `high` | 5 | 62.2% | 0.7% | 61.5% |
-| nonfiction | `low` | 7 | 6.8% | 1.7% | 5.1% |
-| nonfiction | `medium` | 7 | 10.2% | 0.6% | 9.6% |
-| nonfiction | `high` | 7 | 60.6% | 0.6% | 60.0% |
+| nonfiction | `low` | 7 | 6.9% | 2.7% | 4.2% |
+| nonfiction | `medium` | 7 | 10.3% | 0.0% | 10.3% |
+| nonfiction | `high` | 7 | 60.6% | 0.0% | 60.6% |
 
 ## Gutenberg vs Wikipedia (monolith, 8k)
 
@@ -150,7 +150,7 @@ mostly do not. `medium` and `high` no longer stay on this row.
   with anchor 95.7%. `high` keeps a two-sentence lead plus matches. Passage numbers
   are 100.0% at 20k.
 - **Chunk the passage and `medium` starts to move, with a wide spread.**
-  Quote the median: chunked `medium` is **5.8%** / **10.3%** / **12.3%** at 2k / 8k / 20k (means 11.9%, 16.1%, 21.8%; sd 26.2 at 20k). A few works where the question
+  Quote the median: chunked `medium` is **5.8%** / **10.5%** / **12.3%** at 2k / 8k / 20k (means 11.9%, 16.1%, 21.8%; sd 26.2 at 20k). A few works where the question
   misses most sections pull the mean up. Anchor words stay high (96.3% at 20k). Whole-passage numbers
   are 100.0% after off-query
   sections are shortened.
@@ -159,9 +159,9 @@ mostly do not. `medium` and `high` no longer stay on this row.
   with numbers still 100.0%. Repetition
   is small and uneven (it shows up at 8k and not at 20k in this run).
 - **Chunked `high` still drops the middle, and keeps the asked section.**
-  Mean save rises **37.4%** → **61.2%** → **78.8%**.
+  Mean save rises **37.4%** → **61.3%** → **78.8%**.
   Trim also keeps a section whose best sentence matches the question.
-  Anchor retention is 99.4% at 2k, 95.2% at 8k, and 96.3% at 20k.
+  Anchor retention is 99.4% at 2k, 98.7% at 8k, and 96.3% at 20k.
   Passage numbers kept are 100.0% at 8k and 100.0% at 20k.
   Dropped figures and names are pinned back onto the compressed turn.
 - **Use this corpus for a pasted chapter, and the 222-item study for chat.**
