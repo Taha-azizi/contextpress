@@ -2,7 +2,7 @@
 
 Versions are **[SemVer](https://semver.org/)**. The canonical changelog is [`CHANGELOG.md`](CHANGELOG.md). This file is the GitHub-style narrative for maintainers cutting tags.
 
-**Current package version:** `0.7.12`
+**Current package version:** `0.7.13`
 
 Sources that must match before a PyPI upload (CI runs `python scripts/check_version.py`):
 
@@ -16,6 +16,22 @@ Sources that must match before a PyPI upload (CI runs `python scripts/check_vers
 | PyPI | `pip index versions contextpress` |
 
 Do not retag `main`/`dev` from a machine that has not verified the table above.
+
+---
+
+## 0.7.13 — 2026-12-21
+
+### Why this release
+
+A blank line can split the asked sentence across two sections. Trim kept the section the question quotes and dropped the next one, so the end of that sentence left the prompt. Keeping the whole next section costs tokens. The asked sentence is the quality check, so that cost is accepted.
+
+### Changes
+
+- `rag_doc` `high`: if the best matching section does not end a sentence, keep the next section.
+- Chat and agent are unchanged.
+- Chunked 8k `high` asked sentence **98.7% → 100%**. Save **61.3% → 57.5%**. Info loss **0.3% → 0%**.
+
+Tag: `v0.7.13`
 
 ---
 

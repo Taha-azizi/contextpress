@@ -13,6 +13,16 @@ from contextpress.tools import has_tool_marker, tool_group_indices
 
 _STUB = "[{n} earlier messages omitted]"
 _QUERY_SENTENCE = 0.3
+_SENTENCE_END = frozenset(".!?")
+_TRAILING_CLOSE = frozenset("\"'”’»)]")
+
+
+def _ends_sentence(text: str) -> bool:
+    """True when the section ends a sentence, ignoring a closing quote or bracket."""
+    stripped = text.rstrip()
+    while stripped and stripped[-1] in _TRAILING_CLOSE:
+        stripped = stripped[:-1].rstrip()
+    return bool(stripped) and stripped[-1] in _SENTENCE_END
 
 
 def _last_user_text(turns: list[Turn]) -> str:
@@ -67,6 +77,32 @@ class TrimStrategy(BaseStrategy):
                 text = extract_text_for_processing(turns[i])
                 if _best_sentence_score(text, query) >= _QUERY_SENTENCE:
                     keep.add(i)
+            # A blank line can split the asked sentence into the next section.
+            # Continue only the best matching section, and only when it does
+            # not already end a sentence. One following section, not a chain.
+            ns_set = set(ns)
+            best_i: int | None = None
+            best_score = 0.0
+            last_user = next(
+                (i for i in range(len(turns) - 1, -1, -1) if turns[i].role == "user"),
+                None,
+            )
+            for i in ns:
+                if i == last_user:
+                    continue
+                text = extract_text_for_processing(turns[i])
+                score = _best_sentence_score(text, query)
+                if score > best_score:
+                    best_score = score
+                    best_i = i
+            if (
+                best_i is not None
+                and best_score >= _QUERY_SENTENCE
+                and not _ends_sentence(extract_text_for_processing(turns[best_i]))
+            ):
+                nxt = best_i + 1
+                if nxt in ns_set:
+                    keep.add(nxt)
         for i in ns:
             if has_tool_marker(turns[i]):
                 keep.update(tool_group_indices(turns, i))

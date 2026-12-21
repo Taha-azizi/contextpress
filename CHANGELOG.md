@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Narrative release notes (including **0.6.13**): [`RELEASES.md`](RELEASES.md).
 
+## [0.7.13] - 2026-12-21
+
+- **Trim** — on `rag_doc` `high`, if the section that best matches the question does not end a sentence, the next section is kept so the split sentence finishes. One following section only. Chat and agent are unchanged.
+- **Measured** — chunked 8k `high` asked sentence **98.7% → 100%**, save **61.3% → 57.5%**, info loss **0.3% → 0%**, names **100%**, numbers **100%**. Pride and Prejudice at 8k chunked `high` asked sentence **84.6% → 100%**. The smaller token cut is the cost of keeping that sentence.
+
 ## [0.7.12] - 2026-12-15
 
 - **Repetition** — on `rag_doc`, a duplicate no longer wins over the section the question points at. The last user turn and a turn whose best sentence scores at least 0.3 against it are kept. The other copy is dropped. If both copies match, neither is dropped. Chat and agent still keep the more recent turn.

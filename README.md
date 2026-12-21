@@ -10,7 +10,8 @@
 - **Tier 1, no API key** — `ContextManager` runs deterministic NLP stages (structure, filler, repetition, recency, budget, …). Optional **Tier 2** via `llm_backend=` when you want semantic dedupe/summarize.
 - **`chat` · `rag_doc` · `agent`** — profiles tune filler, resolution, recency, and tool-turn handling for dialogue, RAG chunks, and agent threads.
 - **Which preset** — chat starts on `low`. A pasted chapter starts on `medium`. `high` is the small-prompt cut. The library default is still `medium`. See [Which preset to start with](#which-preset-to-start-with).
-- **Measured tradeoffs** — **222** local workloads, mostly chat ([method](https://github.com/Taha-azizi/contextpress/blob/dev/benchmarks/INFO_FIDELITY.md)): `low` **6.0%** token save / **1.6%** critical-fact loss; `medium` **22.7%** / **15.2%**; `high` **47.7%** / **27.3%** (weighted critical loss). Long prose is a separate study ([`benchmarks/LONGFORM.md`](https://github.com/Taha-azizi/contextpress/blob/dev/benchmarks/LONGFORM.md)): a pasted 8k chapter saves **6.1%** on `low` and **55.5%** on `medium` (asked sentence, numbers, and names **100%**). Chunked 8k `high` saves **61.2%** and keeps **95.2%** of the asked sentence. The question turn is byte-identical in **204/204** runs.
+- **Measured tradeoffs** — **222** local workloads, mostly chat ([method](https://github.com/Taha-azizi/contextpress/blob/dev/benchmarks/INFO_FIDELITY.md)): `low` **6.0%** token save / **1.6%** critical-fact loss; `medium` **22.7%** / **15.2%**; `high` **47.7%** / **27.3%** (weighted critical loss). Long prose is a separate study ([`benchmarks/LONGFORM.md`](https://github.com/Taha-azizi/contextpress/blob/dev/benchmarks/LONGFORM.md)): a pasted 8k chapter saves **6.1%** on `low` and **55.5%** on `medium` (asked sentence, numbers, and names **100%**). Chunked 8k `high` saves **57.5%** and keeps **100%** of the asked sentence. The question turn is byte-identical in **204/204** runs.
+- **0.7.13 finishes a split asked sentence** — on `rag_doc` `high`, if the best matching section ends mid-sentence, the next section is kept. Chunked 8k `high` asked sentence **98.7% → 100%**. Save **61.3% → 57.5%**.
 - **0.7.12 keeps the asked section** — on `rag_doc`, repetition no longer drops the section the question points at in favor of a later near-copy. Chunked 8k `high` anchor **95.2% → 98.7%** at **61.3%** save.
 - **0.7.11 records the long-prose rerun** — the compressor is unchanged from 0.7.10. A pasted 20k chapter on `high` keeps **100%** of names (was **90.2%**) at **97.1%** token save.
 - **0.7.10 raises the name pin cap again** — on `rag_doc` `medium`/`high`, dropped two-word names pin up to **240**. Past that, the line keeps the names whose sentence is closest to the question.
@@ -473,7 +474,7 @@ Long chat histories inflate token usage, bury important facts (lost-in-the-middl
 
 ## Project status
 
-> **Actively stabilizing.** **0.6.x and 0.7.x are stable for Tier 1** (deterministic, offline NLP — no LLM required). Current release: **0.7.12** (`rag_doc` repetition keeps the section the question points at).
+> **Actively stabilizing.** **0.6.x and 0.7.x are stable for Tier 1** (deterministic, offline NLP — no LLM required). Current release: **0.7.13** (`rag_doc` trim finishes a split asked sentence).
 >
 > - Tier 1 (`low` / `medium` / `high`) is the supported product surface. Behavior is covered by tests; numbers above come from the current fidelity corpus.
 > - **0.7.x** is performance and measurement (`elapsed_ms` on stats), not new compression stages.

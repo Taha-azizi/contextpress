@@ -13,7 +13,8 @@ CONTEXTPRESS BEHAVIOR CONTRACT
 6. Trim never removes system turns, the opening non-system turns, or the last 3
    non-system turns. Tool call/result groups that fall in the dropped span are kept.
    On ``rag_doc``, trim also keeps a turn whose best sentence has TF-IDF cosine
-   >= 0.3 against the last user turn.
+   >= 0.3 against the last user turn. If the best matching section does not end
+   a sentence, trim also keeps the next section so the split sentence finishes.
 7. Resolution requires BOTH sides in chat mode. One side is not enough.
 8. In repetition detection, the MORE RECENT turn wins. On ``rag_doc``, the
    last user turn and a turn whose best sentence scores at least 0.3 against
