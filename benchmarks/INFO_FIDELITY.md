@@ -1,6 +1,6 @@
 # Token savings vs information loss
 
-Deterministic fidelity study (no LLM judge). **222** items × **3** presets = **666** runs in **215s**.
+Deterministic fidelity study (no LLM judge). **222** items × **3** presets = **666** runs in **24s**.
 
 ## Method
 

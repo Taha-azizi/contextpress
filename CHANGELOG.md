@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Narrative release notes (including **0.6.13**): [`RELEASES.md`](RELEASES.md).
 
+## [0.7.14] - 2026-12-23
+
+- **Budget** — on `rag_doc` `medium` / `high`, `Kept figures:` and `Kept names:` are applied before the budget stage, including on preview / dry-run. `tokens_after` matches compress, and `fits_budget` uses that count. Budget keeps the pin turn. If the thread is still over budget, pin lines are shortened from the end and a warning is emitted. Chat, agent, `low`, and calls with no `token_budget` are unchanged.
+- **Study** — the long-prose scorer treats Gutenberg italics such as `_Chronicle_` as the word Chronicle. The 20k asked-sentence rows are **100%**. Chat save and fact-loss numbers in the 222-item study are unchanged.
+
 ## [0.7.13] - 2026-12-21
 
 - **Trim** — on `rag_doc` `high`, if the section that best matches the question does not end a sentence, the next section is kept so the split sentence finishes. One following section only. Chat and agent are unchanged.

@@ -2,7 +2,7 @@
 
 Versions are **[SemVer](https://semver.org/)**. The canonical changelog is [`CHANGELOG.md`](CHANGELOG.md). This file is the GitHub-style narrative for maintainers cutting tags.
 
-**Current package version:** `0.7.13`
+**Current package version:** `0.7.14`
 
 Sources that must match before a PyPI upload (CI runs `python scripts/check_version.py`):
 
@@ -16,6 +16,25 @@ Sources that must match before a PyPI upload (CI runs `python scripts/check_vers
 | PyPI | `pip index versions contextpress` |
 
 Do not retag `main`/`dev` from a machine that has not verified the table above.
+
+---
+
+## 0.7.14 — 2026-12-23
+
+### Why this release
+
+On `rag_doc` `medium` and `high`, pins were appended after budget, and preview skipped them. A call could return more tokens than `token_budget`, and `fits_budget` could say the prompt fit. On one probe, preview reported 237 tokens for a 474 budget and compress returned 504.
+
+### Changes
+
+- Pins run after every stage except budget, including preview / dry-run.
+- If `token_budget` is set, budget runs on the pinned thread.
+- The pin turn is protected the same way as the last two non-system turns.
+- If the thread is still over budget, pin lines are shortened from the end and a warning is emitted.
+- Chat, agent, `low`, and calls with no `token_budget` are unchanged.
+- Long-prose scoring treats `_Chronicle_` as Chronicle. The 20k asked-sentence rows are **100%**.
+
+Tag: `v0.7.14`
 
 ---
 
@@ -132,7 +151,7 @@ Tag: `v0.7.8` (local until published)
 
 On the 12-work long-prose corpus, monolith 20k `high` passage numbers went from **84.0% to 100%** and mean save stayed **98.0%**. Chunked 8k `high` numbers are **100%** at **61.4%** save (names **89.6%**, anchor **95.2%**). Chunked 20k `high` numbers are **100%** at **79.3%** save (names **73.2%**).
 
-Tag: `v0.7.7` (local until published)
+Tag: `v0.7.7`
 
 ---
 
@@ -173,7 +192,7 @@ Chunked `high` finally kept the asked section (0.7.4) but still dropped most pas
 - Chunked 20k `high`: mean save **80.0%**, anchor **96.3%**, passage numbers **94.1%** (was **42.0%**).
 - Question turn byte-identical **204/204**.
 
-Tag: `v0.7.5` (local until published)
+Tag: `v0.7.5`
 
 ---
 

@@ -13,10 +13,7 @@ _ASKED = (
     + "The declaration was approved by the Assembly and published on 26 August "
     + "as a statement of principle for the whole country and its citizens abroad."
 )
-_DUP = (
-    _SHARED
-    + "The clerks finished the tally before nightfall and locked the warehouse door."
-)
+_DUP = _SHARED + "The clerks finished the tally before nightfall and locked the warehouse door."
 _QUESTION = (
     "Using only the passage, what does it say in the part that begins "
     "“The declaration was approved by the Assembly and published”? "

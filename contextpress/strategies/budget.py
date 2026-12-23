@@ -6,6 +6,8 @@ import warnings
 import tiktoken
 
 from contextpress.models import Conversation, Turn, clone_turn
+from contextpress.normalizer import extract_text_for_processing
+from contextpress.pinned_facts import PIN_TARGET_KEY, shorten_pin_lines
 from contextpress.stats import count_turn_tokens, get_encoding
 from contextpress.strategies.base import BaseStrategy
 from contextpress.tools import tool_group_indices
@@ -73,6 +75,9 @@ class BudgetStrategy(BaseStrategy):
             ns_positions = [i for i, t in enumerate(turns) if t.role != "system"]
             keep = min(2, len(ns_positions))
             protected = set(ns_positions[-keep:]) if keep else set()
+            for i, turn in enumerate(turns):
+                if turn.metadata.get(PIN_TARGET_KEY) or _holds_pin_lines(turn):
+                    protected.add(i)
             removable = [i for i in ns_positions if i not in protected]
             group: list[int] | None = None
             for idx in removable:
@@ -86,6 +91,21 @@ class BudgetStrategy(BaseStrategy):
                     turns.pop(g)
                     n_removed += 1
                 continue
+
+            pinned = Conversation(
+                turns=turns,
+                type=conversation.type,
+                metadata=copy.deepcopy(conversation.metadata),
+            )
+            shortened = shorten_pin_lines(pinned, token_budget=self.token_budget, model=self.model)
+            if shortened is not pinned:
+                turns = [clone_turn(t) for t in shortened.turns]
+                warnings.warn(
+                    "contextpress: shortened kept pin lines to satisfy token budget",
+                    stacklevel=2,
+                )
+                if total_toks(turns) <= self.token_budget:
+                    break
 
             # Last resort: truncate system (see behavior contract note on invariant 1)
             warnings.warn(
@@ -112,3 +132,8 @@ class BudgetStrategy(BaseStrategy):
             type=conversation.type,
             metadata=copy.deepcopy(conversation.metadata),
         )
+
+
+def _holds_pin_lines(turn: Turn) -> bool:
+    text = extract_text_for_processing(turn)
+    return "Kept figures:" in text or "Kept names:" in text

@@ -50,9 +50,9 @@ The 0.6 line is **stable for Tier 1**. Remaining work is **stabilization** (cont
 | **0.6.13** | `medium` drops `trim` (keep on `high`); `compare_cache_tradeoff()` |
 | **0.6.14** | Fidelity tables: save vs fact-loss (medium ≠ high) |
 
-## 0.7.x — performance and measurement
+## 0.7.x — long prose
 
-Same Tier-1 behavior as 0.6.14. The series is faster calls and better timing, not new stages.
+0.7.0–0.7.2 were faster calls and better timing. From 0.7.3 the series is long-prose measurement and `rag_doc` fidelity.
 
 | Version | Focus |
 |---------|--------|
@@ -70,12 +70,13 @@ Same Tier-1 behavior as 0.6.14. The series is faster calls and better timing, no
 | **0.7.11** | No compressor change. Long-prose rerun: pasted 20k `high` names **90.2% → 100%**, save **97.1%**. |
 | **0.7.12** | `rag_doc` repetition keeps the section the question points at. Chunked 8k `high` anchor **95.2% → 98.7%**, save **61.3%**. |
 | **0.7.13** | `rag_doc` trim keeps the next section when the asked sentence is split. Chunked 8k `high` anchor **98.7% → 100%**, save **57.5%**. |
+| **0.7.14** | Pins count toward `token_budget`. Preview matches compress. Budget keeps the pin turn, then shortens pin lines from the end. |
 
 Stay classical-NLP-first; keep optional LLM extras optional.
 
-## 0.7.5 — long prose, planned
+## 0.7.5 — long prose, shipped
 
-**0.7.4 shipped.** On `rag_doc`, the last user turn is not rewritten, and `high` keeps the section whose best sentence matches the question. Chunked 8k `high` anchor retention is **95.5%** at **62.8%** mean save. 0.7.5 must not drop that anchor retention. Passage numbers on chunked `high` are still **49.2%** at 8k and **42.0%** at 20k. Monolith `high` still keeps **0.4%** of passage numbers at 20k. Pin figures dropped inside a long turn and by trim.
+**0.7.5 shipped.** 0.7.4 had already landed. On `rag_doc`, the last user turn is not rewritten, and `high` keeps the section whose best sentence matches the question. Chunked 8k `high` anchor retention is **95.5%** at **62.8%** mean save. 0.7.5 must not drop that anchor retention. Passage numbers on chunked `high` are still **49.2%** at 8k and **42.0%** at 20k. Monolith `high` still keeps **0.4%** of passage numbers at 20k. Pin figures dropped inside a long turn and by trim.
 
 The chat fidelity study (222 items) is the wrong headline for documents.
 [`benchmarks/LONGFORM.md`](benchmarks/LONGFORM.md) is the baseline 0.7.4 and

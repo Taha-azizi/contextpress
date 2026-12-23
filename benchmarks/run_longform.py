@@ -278,7 +278,9 @@ def _messages(passage: str, question: str, *, packing: str, enc: Any) -> list[di
 def _whole_word_hits(words: list[str], text: str) -> int:
     if not words:
         return 0
-    hay = text.lower()
+    # Gutenberg italics wrap a word as _Chronicle_. Underscore is a word
+    # character, so \b would miss it even when the word is still in the prompt.
+    hay = text.lower().replace("_", " ")
     n = 0
     for w in words:
         if re.search(rf"\b{re.escape(w)}\b", hay):

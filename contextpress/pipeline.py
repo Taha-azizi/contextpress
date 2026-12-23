@@ -9,7 +9,8 @@ CONTEXTPRESS BEHAVIOR CONTRACT
 4. Most recent 3 non-system turns are NEVER compressed by recency, except a
    ``rag_doc`` turn longer than 1,500 tokens that is not the last user turn.
    On ``medium`` / ``high`` that turn is reduced to query-relevant sentences.
-5. Last 2 non-system turns are NEVER removed by budget.
+5. Last 2 non-system turns are NEVER removed by budget. The turn that holds
+   ``Kept figures:`` / ``Kept names:`` is protected the same way.
 6. Trim never removes system turns, the opening non-system turns, or the last 3
    non-system turns. Tool call/result groups that fall in the dropped span are kept.
    On ``rag_doc``, trim also keeps a turn whose best sentence has TF-IDF cosine
@@ -24,7 +25,11 @@ CONTEXTPRESS BEHAVIOR CONTRACT
 10. LLM backend failures fall back to Tier 1 and emit a warning.
 11. token_budget=None means run all stages but skip budget enforcement.
 12. Compression presets (low/medium/high) select non-budget stages; budget runs when
-    token_budget is set unless opted out.
+    token_budget is set unless opted out. On ``rag_doc`` ``medium`` / ``high``,
+    pins are applied after every non-budget stage and before budget, including
+    on preview / dry_run, so ``tokens_after`` matches compress. If the pinned
+    thread is still over budget after turn drops, pin lines are shortened from
+    the end and a warning is emitted.
 13. Tier 2 (when enabled) may dedupe non-system turns, then replace them with one assistant
     summary; system turns stay unchanged.
 14. Lexical never mutates system turns, JSON blobs, fenced JSON, or tool
@@ -42,7 +47,8 @@ CONTEXTPRESS BEHAVIOR CONTRACT
     URLs, emails, paths, and identifiers cap at 40. Two-word names go on a
     separate line (``Kept names: …``, max 240). When more names were dropped
     than that, the line keeps the names whose sentence is closest to the last
-    user turn. Chat/agent runs do not pin.
+    user turn. Chat/agent runs do not pin. Pins are counted in the token
+    budget: preview includes them, and budget runs on the pinned thread.
 """
 
 from __future__ import annotations
@@ -55,7 +61,7 @@ from typing import TYPE_CHECKING, Any
 from contextpress.compression import STAGE_ORDER, normalize_compression_level
 from contextpress.models import Conversation, Turn, clone_conversation, clone_turn
 from contextpress.normalizer import extract_text_for_processing
-from contextpress.pinned_facts import apply_pinned_facts
+from contextpress.pinned_facts import apply_pinned_facts, count_pinned_facts
 from contextpress.profiles import Profile, StageConfig
 from contextpress.registry import (
     build_custom_strategy,
@@ -134,40 +140,48 @@ class Pipeline:
         stage_order = effective_stage_order()
         running_tokens = stats.tokens_before if stats is not None else 0
         t_run = time.perf_counter()
+        run_budget = False
         for stage_name in stage_order:
-            if stage_name == "budget" and self.token_budget is None:
+            if stage_name == "budget":
+                if self.token_budget is None:
+                    continue
+                stage_config = self._stage_config(stage_name)
+                if stage_config is None or not stage_config.enabled:
+                    continue
+                run_budget = True
                 continue
             stage_config = self._stage_config(stage_name)
             if stage_config is None or not stage_config.enabled:
                 continue
-            before_turns = len(result.turns)
-            t_stage = time.perf_counter()
-            strategy = self._build_strategy(stage_name, stage_config)
-            result = strategy.process(result)
-            if stats is not None:
-                stats.stages_run.append(stage_name)
-                stats.elapsed_ms_by_stage[stage_name] = round(
-                    (time.perf_counter() - t_stage) * 1000.0, 3
-                )
-                turn_delta = len(result.turns) - before_turns
-                if turn_delta != 0:
-                    stats.turn_delta_by_stage[stage_name] = turn_delta
-                after_tokens = token_counter.count_conversation(result)
-                token_delta = after_tokens - running_tokens
-                if token_delta != 0:
-                    stats.token_delta_by_stage[stage_name] = token_delta
-                running_tokens = after_tokens
+            result, running_tokens = self._run_recorded_stage(
+                stage_name,
+                stage_config,
+                result,
+                stats,
+                token_counter,
+                running_tokens,
+            )
 
-        if (
-            not dry_run
-            and self.profile.name == "rag_doc"
-            and self.compression_level in ("medium", "high")
-        ):
+        if self.profile.name == "rag_doc" and self.compression_level in ("medium", "high"):
             result, pinned = apply_pinned_facts(conversation, result)
             if stats is not None:
                 stats.pinned_fact_count = pinned
                 if pinned:
                     running_tokens = token_counter.count_conversation(result)
+
+        if run_budget:
+            budget_config = self._stage_config("budget")
+            if budget_config is not None:
+                result, running_tokens = self._run_recorded_stage(
+                    "budget",
+                    budget_config,
+                    result,
+                    stats,
+                    token_counter,
+                    running_tokens,
+                )
+                if stats is not None:
+                    stats.pinned_fact_count = count_pinned_facts(result)
 
         if self.llm_backend is not None and not dry_run:
             result = self._run_llm_tier(result, stats=stats)
@@ -180,6 +194,34 @@ class Pipeline:
             stats.elapsed_ms = round((time.perf_counter() - t_run) * 1000.0, 3)
 
         return result
+
+    def _run_recorded_stage(
+        self,
+        stage_name: str,
+        stage_config: StageConfig,
+        result: Conversation,
+        stats: CompressionStats | None,
+        token_counter: ConversationTokenCounter,
+        running_tokens: int,
+    ) -> tuple[Conversation, int]:
+        before_turns = len(result.turns)
+        t_stage = time.perf_counter()
+        strategy = self._build_strategy(stage_name, stage_config)
+        result = strategy.process(result)
+        if stats is not None:
+            stats.stages_run.append(stage_name)
+            stats.elapsed_ms_by_stage[stage_name] = round(
+                (time.perf_counter() - t_stage) * 1000.0, 3
+            )
+            turn_delta = len(result.turns) - before_turns
+            if turn_delta != 0:
+                stats.turn_delta_by_stage[stage_name] = turn_delta
+            after_tokens = token_counter.count_conversation(result)
+            token_delta = after_tokens - running_tokens
+            if token_delta != 0:
+                stats.token_delta_by_stage[stage_name] = token_delta
+            running_tokens = after_tokens
+        return result, running_tokens
 
     def _stage_config(self, name: str) -> StageConfig | None:
         if name in self.custom_stages:

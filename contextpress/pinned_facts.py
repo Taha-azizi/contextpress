@@ -14,6 +14,7 @@ from contextpress.text_sim import tfidf_query_scores
 
 KEPT_FIGURES_LINE = "Kept figures:"
 KEPT_NAMES_LINE = "Kept names:"
+PIN_TARGET_KEY = "_pinned_facts"
 # Numbers are short. One shared cap of 40 filled up on a pasted chapter and
 # left later figures unpinned (0.7.7). URLs and identifiers stay tighter.
 MAX_PINNED_NUMBERS = 120
@@ -137,6 +138,7 @@ def apply_pinned_facts(
 
     for marker, line in lines:
         turns[target] = apply_text_to_turn(turns[target], _append_line(turns[target], line, marker))
+    turns[target].metadata[PIN_TARGET_KEY] = True
     return (
         Conversation(
             turns=turns,
@@ -152,3 +154,97 @@ def _append_line(turn: Turn, line: str, marker: str) -> str:
     if marker in text:
         return text
     return f"{text.rstrip()}\n{line}" if text.strip() else line
+
+
+def count_pinned_facts(conversation: Conversation) -> int:
+    """Count items still listed on Kept figures / Kept names lines."""
+    n = 0
+    for turn in conversation.turns:
+        for line in extract_text_for_processing(turn).splitlines():
+            marker = _pin_marker(line)
+            if marker is None:
+                continue
+            rest = line[len(marker) :].strip()
+            if rest:
+                n += len([part for part in rest.split(";") if part.strip()])
+    return n
+
+
+def _pin_marker(line: str) -> str | None:
+    stripped = line.strip()
+    if stripped.startswith(KEPT_FIGURES_LINE):
+        return KEPT_FIGURES_LINE
+    if stripped.startswith(KEPT_NAMES_LINE):
+        return KEPT_NAMES_LINE
+    return None
+
+
+def shorten_pin_lines(
+    conversation: Conversation, *, token_budget: int, model: str | None
+) -> Conversation:
+    """Drop pin items from the end until the thread fits, or the pin lines are empty."""
+    from contextpress.stats import count_turn_tokens, get_encoding
+
+    enc = get_encoding(model)
+    turns = [clone_turn(t) for t in conversation.turns]
+
+    def total() -> int:
+        return sum(count_turn_tokens(t, enc) for t in turns)
+
+    if total() <= token_budget:
+        return conversation
+
+    target = next((i for i, t in enumerate(turns) if t.metadata.get(PIN_TARGET_KEY)), None)
+    if target is None:
+        target = next(
+            (
+                i
+                for i, t in enumerate(turns)
+                if any(_pin_marker(line) for line in extract_text_for_processing(t).splitlines())
+            ),
+            None,
+        )
+    if target is None:
+        return conversation
+
+    text = extract_text_for_processing(turns[target])
+    body: list[str] = []
+    pins: list[tuple[str, list[str]]] = []
+    for line in text.splitlines():
+        marker = _pin_marker(line)
+        if marker is None:
+            body.append(line)
+            continue
+        rest = line[len(marker) :].strip()
+        pins.append((marker, [part.strip() for part in rest.split(";") if part.strip()]))
+    if not pins:
+        return conversation
+
+    shortened = False
+    while total() > token_budget and any(items for _marker, items in pins):
+        for marker_items in reversed(pins):
+            if marker_items[1]:
+                marker_items[1].pop()
+                shortened = True
+                break
+        rebuilt = _rebuild_pin_text(body, pins)
+        turns[target] = apply_text_to_turn(turns[target], rebuilt)
+        turns[target].metadata[PIN_TARGET_KEY] = True
+
+    if not shortened:
+        return conversation
+    return Conversation(
+        turns=turns,
+        type=conversation.type,
+        metadata=copy.deepcopy(conversation.metadata),
+    )
+
+
+def _rebuild_pin_text(body: list[str], pins: list[tuple[str, list[str]]]) -> str:
+    lines = [line for line in body]
+    while lines and not lines[-1].strip():
+        lines.pop()
+    for marker, items in pins:
+        if items:
+            lines.append(f"{marker} " + "; ".join(items))
+    return "\n".join(lines)
