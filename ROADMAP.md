@@ -71,6 +71,7 @@ The 0.6 line is **stable for Tier 1**. Remaining work is **stabilization** (cont
 | **0.7.12** | `rag_doc` repetition keeps the section the question points at. Chunked 8k `high` anchor **95.2% → 98.7%**, save **61.3%**. |
 | **0.7.13** | `rag_doc` trim keeps the next section when the asked sentence is split. Chunked 8k `high` anchor **98.7% → 100%**, save **57.5%**. |
 | **0.7.14** | Pins count toward `token_budget`. Preview matches compress. Budget keeps the pin turn, then shortens pin lines from the end. |
+| **0.7.15** | Budget acts only on pin lines the pipeline wrote. Republished the 222-item report. Closes 0.7.x. |
 
 Stay classical-NLP-first; keep optional LLM extras optional.
 

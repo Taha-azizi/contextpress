@@ -2,7 +2,7 @@
 
 Contextpress is for **long chats, files stuffed into the prompt, and pretty-printed tool JSON** — the work that repeats on every API call. It is not for a two-line FAQ. Those jobs are out of this report.
 
-Headline (full **222**-item fidelity corpus, not the in-scope filter below): **`low` ~6.0% tokens / ~1.6% critical-fact loss (~98.4% facts kept)**; **`medium` ~22.7% / ~15.2%**; **`high` ~47.7% / ~27.3%**. See [`INFO_FIDELITY.md`](INFO_FIDELITY.md).
+Headline (full **222**-item fidelity corpus, not the in-scope filter below): **`low` ~6.0% tokens / ~1.6% critical-fact loss (~98.4% facts kept)**; **`medium` ~22.6% / ~12.5%**; **`high` ~47.9% / ~24.8%**. See [`INFO_FIDELITY.md`](INFO_FIDELITY.md).
 
 On **206 in-scope workloads** (marketing filter: skip tiny FAQ-like jobs), `medium` still cuts about **23% of input tokens**. `low` is about **6% mean** on the full corpus (in-scope **median** stays low because many chats barely change). Pretty tool JSON is still ~**11%** at `low` from structure minify.
 

@@ -6,7 +6,6 @@ import warnings
 import tiktoken
 
 from contextpress.models import Conversation, Turn, clone_turn
-from contextpress.normalizer import extract_text_for_processing
 from contextpress.pinned_facts import PIN_TARGET_KEY, shorten_pin_lines
 from contextpress.stats import count_turn_tokens, get_encoding
 from contextpress.strategies.base import BaseStrategy
@@ -76,7 +75,7 @@ class BudgetStrategy(BaseStrategy):
             keep = min(2, len(ns_positions))
             protected = set(ns_positions[-keep:]) if keep else set()
             for i, turn in enumerate(turns):
-                if turn.metadata.get(PIN_TARGET_KEY) or _holds_pin_lines(turn):
+                if turn.metadata.get(PIN_TARGET_KEY):
                     protected.add(i)
             removable = [i for i in ns_positions if i not in protected]
             group: list[int] | None = None
@@ -117,7 +116,12 @@ class BudgetStrategy(BaseStrategy):
                     continue
                 others = total_toks(turns) - count_turn_tokens(t, enc)
                 room = max(1, self.token_budget - others)
-                turns[si] = _truncate_system_turn(t, enc, room)
+                cut = _truncate_system_turn(t, enc, room)
+                # The role prefix counts too, so trim until the whole turn fits.
+                while room > 1 and count_turn_tokens(cut, enc) + others > self.token_budget:
+                    room -= 1
+                    cut = _truncate_system_turn(t, enc, room)
+                turns[si] = cut
             break
 
         if n_removed > 0:
@@ -132,8 +136,3 @@ class BudgetStrategy(BaseStrategy):
             type=conversation.type,
             metadata=copy.deepcopy(conversation.metadata),
         )
-
-
-def _holds_pin_lines(turn: Turn) -> bool:
-    text = extract_text_for_processing(turn)
-    return "Kept figures:" in text or "Kept names:" in text

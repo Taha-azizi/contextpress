@@ -1,6 +1,6 @@
 # Token savings vs information loss
 
-Deterministic fidelity study (no LLM judge). **222** items × **3** presets = **666** runs in **24s**.
+Deterministic fidelity study (no LLM judge). **222** items × **3** presets = **666** runs in **32s**.
 
 ## Method
 
@@ -17,8 +17,8 @@ The three benchmark KPIs are **token save**, **information loss** (weighted crit
 | preset | token save | info loss | adjusted save | mean critical loss | soft loss | facts kept |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `low` | 6.0% | **1.6%** | **4.4%** | 1.0% | 3.5% | 99.0% |
-| `medium` | 22.7% | **15.2%** | **7.5%** | 18.7% | 6.0% | 81.3% |
-| `high` | 47.7% | **27.3%** | **20.4%** | 37.6% | 13.0% | 62.4% |
+| `medium` | 22.6% | **12.5%** | **10.1%** | 17.6% | 6.0% | 82.4% |
+| `high` | 47.9% | **24.8%** | **23.1%** | 36.7% | 13.1% | 63.3% |
 
 ### Soundbite form
 
@@ -26,9 +26,9 @@ Quote **mean token save** + **weighted critical loss** (facts pooled). Median is
 
 - **`low`**: **6.0%** token save, **1.6%** information loss, **4.4%** adjusted save (98.4% of factoids retained). Soft/bulk wording loss ≈ 3.5%.
   - Chats: **5.9%** tokens saved, **1.6%** weighted / **0.0%** median critical loss.
-- **`medium`**: **22.7%** token save, **15.2%** information loss, **7.5%** adjusted save (84.8% of factoids retained). Soft/bulk wording loss ≈ 6.0%.
+- **`medium`**: **22.6%** token save, **12.5%** information loss, **10.1%** adjusted save (87.5% of factoids retained). Soft/bulk wording loss ≈ 6.0%.
   - Chats: **23.5%** tokens saved, **22.6%** weighted / **0.0%** median critical loss.
-- **`high`**: **47.7%** token save, **27.3%** information loss, **20.4%** adjusted save (72.7% of factoids retained). Soft/bulk wording loss ≈ 13.0%.
+- **`high`**: **47.9%** token save, **24.8%** information loss, **23.1%** adjusted save (75.2% of factoids retained). Soft/bulk wording loss ≈ 13.1%.
   - Chats: **50.8%** tokens saved, **45.0%** weighted / **33.3%** median critical loss.
 
 ## Chat-only (long threads — main product story)
@@ -46,13 +46,13 @@ Quote **mean token save** + **weighted critical loss** (facts pooled). Median is
 | agent | 5 | 11.3% / 2.7% / 8.6% | 11.3% / 2.7% / 8.6% | 11.3% / 2.7% / 8.6% |
 | agent_tools | 8 | 0.2% / 0.0% / 0.2% | 1.1% / 0.0% / 1.1% | 5.7% / 4.3% / 1.3% |
 | chat | 202 | 5.9% / 1.6% / 4.3% | 23.5% / 22.6% / 0.8% | 50.8% / 45.0% / 5.8% |
-| files | 7 | 13.1% / 0.0% / 13.1% | 33.4% / 14.4% / 18.9% | 33.8% / 17.3% / 16.5% |
+| files | 7 | 13.1% / 0.0% / 13.1% | 30.5% / 0.0% / 30.5% | 37.4% / 3.7% / 33.7% |
 
 ## Highest critical loss examples (`medium`, chats with ≥5 critical spans)
 
 | id | tok save | critical loss | retained/total | lost examples |
 | --- | --- | --- | --- | --- |
-| sharegpt:NhvViwM_0 | 30.83% | 88.14% | 7/59 | `ProMecatronic, RoboGenius, MecaMinds, CyberMecas, MecaWiz…` |
+| sharegpt:NhvViwM_0 | 31.02% | 88.14% | 7/59 | `ProMecatronic, RoboGenius, MecaMinds, CyberMecas, MecaWiz…` |
 | wildchat:f7fe2dbfaa14 | 58.31% | 81.08% | 7/37 | `https://levelup.gitconnected.com/automating-instagram-pos…` |
 | ultrachat:4 | 37.64% | 80.0% | 1/5 | `2013, 2014, 2018, 2009` |
 | capybara:0 | 17.11% | 80.0% | 1/5 | `1756, 1791, 1770, 1827` |

@@ -2,7 +2,7 @@
 
 Versions are **[SemVer](https://semver.org/)**. The canonical changelog is [`CHANGELOG.md`](CHANGELOG.md). This file is the GitHub-style narrative for maintainers cutting tags.
 
-**Current package version:** `0.7.14`
+**Current package version:** `0.7.15`
 
 Sources that must match before a PyPI upload (CI runs `python scripts/check_version.py`):
 
@@ -16,6 +16,22 @@ Sources that must match before a PyPI upload (CI runs `python scripts/check_vers
 | PyPI | `pip index versions contextpress` |
 
 Do not retag `main`/`dev` from a machine that has not verified the table above.
+
+---
+
+## 0.7.15 — 2026-12-24
+
+### Why this release
+
+0.7.14 could cut text you wrote if it contained `Kept names:` or `Kept figures:`. This release closes the 0.7 series.
+
+### Changes
+
+- Budget protects and shortens only the pin lines the pipeline appended.
+- System truncation counts the role prefix.
+- The 222-item report is republished from the current code. Chat rows are unchanged.
+
+Tag: `v0.7.15`
 
 ---
 

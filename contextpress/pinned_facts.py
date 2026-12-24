@@ -136,9 +136,15 @@ def apply_pinned_facts(
     if target is None:
         return compressed, 0
 
+    appended: list[str] = []
     for marker, line in lines:
+        if marker not in extract_text_for_processing(turns[target]):
+            appended.append(line)
         turns[target] = apply_text_to_turn(turns[target], _append_line(turns[target], line, marker))
-    turns[target].metadata[PIN_TARGET_KEY] = True
+    # Budget may only protect or shorten lines written here. A user who types
+    # "Kept names:" must not have their text treated as a pin line.
+    if appended:
+        turns[target].metadata[PIN_TARGET_KEY] = appended
     return (
         Conversation(
             turns=turns,
@@ -157,26 +163,18 @@ def _append_line(turn: Turn, line: str, marker: str) -> str:
 
 
 def count_pinned_facts(conversation: Conversation) -> int:
-    """Count items still listed on Kept figures / Kept names lines."""
-    n = 0
-    for turn in conversation.turns:
-        for line in extract_text_for_processing(turn).splitlines():
-            marker = _pin_marker(line)
-            if marker is None:
-                continue
-            rest = line[len(marker) :].strip()
-            if rest:
-                n += len([part for part in rest.split(";") if part.strip()])
-    return n
+    """Count items still listed on the pin lines the pipeline appended."""
+    return sum(
+        len(_pin_items(line)[1])
+        for turn in conversation.turns
+        for line in turn.metadata.get(PIN_TARGET_KEY, [])
+    )
 
 
-def _pin_marker(line: str) -> str | None:
-    stripped = line.strip()
-    if stripped.startswith(KEPT_FIGURES_LINE):
-        return KEPT_FIGURES_LINE
-    if stripped.startswith(KEPT_NAMES_LINE):
-        return KEPT_NAMES_LINE
-    return None
+def _pin_items(line: str) -> tuple[str, list[str]]:
+    marker = KEPT_FIGURES_LINE if line.startswith(KEPT_FIGURES_LINE) else KEPT_NAMES_LINE
+    rest = line[len(marker) :].strip()
+    return marker, [part.strip() for part in rest.split(";") if part.strip()]
 
 
 def shorten_pin_lines(
@@ -191,60 +189,25 @@ def shorten_pin_lines(
     def total() -> int:
         return sum(count_turn_tokens(t, enc) for t in turns)
 
-    if total() <= token_budget:
-        return conversation
-
     target = next((i for i, t in enumerate(turns) if t.metadata.get(PIN_TARGET_KEY)), None)
-    if target is None:
-        target = next(
-            (
-                i
-                for i, t in enumerate(turns)
-                if any(_pin_marker(line) for line in extract_text_for_processing(t).splitlines())
-            ),
-            None,
-        )
-    if target is None:
+    if target is None or total() <= token_budget:
         return conversation
 
-    text = extract_text_for_processing(turns[target])
-    body: list[str] = []
-    pins: list[tuple[str, list[str]]] = []
-    for line in text.splitlines():
-        marker = _pin_marker(line)
-        if marker is None:
-            body.append(line)
-            continue
-        rest = line[len(marker) :].strip()
-        pins.append((marker, [part.strip() for part in rest.split(";") if part.strip()]))
-    if not pins:
-        return conversation
+    appended = list(turns[target].metadata[PIN_TARGET_KEY])
+    body = extract_text_for_processing(turns[target])
+    # The pin lines are the tail of the turn. Cut them off and rebuild them.
+    body = body.removesuffix("\n".join(appended)).rstrip("\n")
+    pins = [_pin_items(line) for line in appended]
 
-    shortened = False
     while total() > token_budget and any(items for _marker, items in pins):
-        for marker_items in reversed(pins):
-            if marker_items[1]:
-                marker_items[1].pop()
-                shortened = True
-                break
-        rebuilt = _rebuild_pin_text(body, pins)
-        turns[target] = apply_text_to_turn(turns[target], rebuilt)
-        turns[target].metadata[PIN_TARGET_KEY] = True
+        next(items for _marker, items in reversed(pins) if items).pop()
+        lines = [f"{marker} " + "; ".join(items) for marker, items in pins if items]
+        text = "\n".join([body, *lines] if body else lines)
+        turns[target] = apply_text_to_turn(turns[target], text)
+        turns[target].metadata[PIN_TARGET_KEY] = lines
 
-    if not shortened:
-        return conversation
     return Conversation(
         turns=turns,
         type=conversation.type,
         metadata=copy.deepcopy(conversation.metadata),
     )
-
-
-def _rebuild_pin_text(body: list[str], pins: list[tuple[str, list[str]]]) -> str:
-    lines = [line for line in body]
-    while lines and not lines[-1].strip():
-        lines.pop()
-    for marker, items in pins:
-        if items:
-            lines.append(f"{marker} " + "; ".join(items))
-    return "\n".join(lines)

@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Narrative release notes (including **0.6.13**): [`RELEASES.md`](RELEASES.md).
 
+## [0.7.15] - 2026-12-24
+
+- **Fix** — 0.7.14 treated any turn containing `Kept names:` or `Kept figures:` as a pin turn, in every profile. Under a token budget it could cut a list or a question you wrote yourself. Budget now protects and shortens only the pin lines the pipeline appended.
+- **Fix** — system truncation now counts the role prefix, so it no longer ends one token over the budget. A budget can still be exceeded when the protected turns alone are larger than it.
+- **Study** — the 222-item report is republished. Overall critical-fact loss is `medium` **12.5%** (was 15.2%) and `high` **24.8%** (was 27.3%), from the `files` rows. Chat rows are unchanged.
+
 ## [0.7.14] - 2026-12-23
 
 - **Budget** — on `rag_doc` `medium` / `high`, `Kept figures:` and `Kept names:` are applied before the budget stage, including on preview / dry-run. `tokens_after` matches compress, and `fits_budget` uses that count. Budget keeps the pin turn. If the thread is still over budget, pin lines are shortened from the end and a warning is emitted. Chat, agent, `low`, and calls with no `token_budget` are unchanged.
