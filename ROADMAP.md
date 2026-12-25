@@ -73,6 +73,16 @@ The 0.6 line is **stable for Tier 1**. Remaining work is **stabilization** (cont
 | **0.7.14** | Pins count toward `token_budget`. Preview matches compress. Budget keeps the pin turn, then shortens pin lines from the end. |
 | **0.7.15** | Budget acts only on pin lines the pipeline wrote. Republished the 222-item report. Closes 0.7.x. |
 
+## 0.8.x — chat facts
+
+The library default for chat is `low`. Chat `medium` and `high` stay available.
+
+| Version | Focus |
+|---------|--------|
+| **0.8.0** | `ContextManager(type="chat")` defaults to `low`. `rag_doc` and `agent` stay on `medium`. Chat `low` keeps about **5.9%** save and **1.6%** fact loss. |
+
+Later patches, only after 0.8.0: stop pinning sentence-start pairs; a small answer-quality check on the long-prose questions. Do not raise the name or number caps again.
+
 Stay classical-NLP-first; keep optional LLM extras optional.
 
 ## 0.7.5 — long prose, shipped

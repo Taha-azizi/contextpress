@@ -2,8 +2,8 @@
 # See also: https://citation-file-format.github.io/
 cff-version: 1.2.0
 title: contextpress
-version: 0.7.15
-date-released: "2026-12-24"
+version: 0.8.0
+date-released: "2026-12-25"
 message: >-
   If you use this software in research, please cite it using the metadata below.
 type: software

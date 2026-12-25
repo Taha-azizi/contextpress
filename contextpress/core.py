@@ -44,7 +44,7 @@ class ContextManager:
         model: str | None = None,
         llm_backend: LLMBackend | None = None,
         *,
-        compression: str = "medium",
+        compression: str | None = None,
         llm_min_input_chars: int = 1500,
         llm_max_summary_tokens: int = 2048,
         llm_mode: str = "replace_all",
@@ -59,6 +59,8 @@ class ContextManager:
             )
         self._type = type
         self._profile: Profile = copy.deepcopy(PROFILES[type])
+        if compression is None:
+            compression = "low" if type == "chat" else "medium"
         self._compression: str = normalize_compression_level(compression)
         self.model = model
         self.llm_backend = llm_backend
@@ -135,8 +137,10 @@ class ContextManager:
     ) -> str:
         """Return the mildest preset whose dry-run output fits ``token_budget``.
 
-        Presets are tried in order (default: low → medium → high). If none fit,
-        returns the preset with the lowest ``tokens_after`` (most compression).
+        Chat starts on ``low``. ``rag_doc`` and ``agent`` start on ``medium``.
+        This method does not change that starting point. Presets are tried in
+        order (default: low → medium → high). If none fit, returns the preset
+        with the lowest ``tokens_after`` (most compression).
         """
         _validate_token_budget(token_budget)
         rows = self.compare_presets(messages, token_budget=token_budget, presets=presets)

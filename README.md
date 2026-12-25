@@ -9,9 +9,10 @@
 
 - **Tier 1, no API key** — `ContextManager` runs deterministic NLP stages (structure, filler, repetition, recency, budget, …). Optional **Tier 2** via `llm_backend=` when you want semantic dedupe/summarize.
 - **`chat` · `rag_doc` · `agent`** — profiles tune filler, resolution, recency, and tool-turn handling for dialogue, RAG chunks, and agent threads.
-- **Which preset** — chat starts on `low`. A pasted chapter starts on `medium`. `high` is the small-prompt cut. The library default is still `medium`. See [Which preset to start with](#which-preset-to-start-with).
+- **Which preset** — `ContextManager(type="chat")` defaults to `low`. A pasted chapter (`rag_doc`) and `agent` still default to `medium`. `high` is the small-prompt cut. See [Which preset to start with](#which-preset-to-start-with).
 - **Measured tradeoffs** — **222** local workloads, mostly chat ([method](https://github.com/Taha-azizi/contextpress/blob/dev/benchmarks/INFO_FIDELITY.md)): `low` **6.0%** token save / **1.6%** critical-fact loss; `medium` **22.6%** / **12.5%**; `high` **47.9%** / **24.8%** (weighted critical loss). Long prose is a separate study ([`benchmarks/LONGFORM.md`](https://github.com/Taha-azizi/contextpress/blob/dev/benchmarks/LONGFORM.md)): a pasted 8k chapter saves **6.1%** on `low` and **55.5%** on `medium` (asked sentence, numbers, and names **100%**). Chunked 8k `high` saves **57.5%** and keeps **100%** of the asked sentence. The question turn is byte-identical in **204/204** runs.
 - **0.7.14 counts pins in the token budget** — on `rag_doc` `medium`/`high`, `Kept figures:` and `Kept names:` are applied before budget, including preview. Budget then fits the pinned thread to `token_budget`.
+- **0.8.0 starts chat on `low`** — `ContextManager(type="chat")` defaults to `low`. `rag_doc` and `agent` still default to `medium`. Chat `medium` and `high` are unchanged.
 - **0.7.15 fixes a budget bug in 0.7.14** — text containing `Kept names:` or `Kept figures:` that you wrote yourself could be cut. Budget now acts only on pin lines it added.
 - **0.7.13 finishes a split asked sentence** — on `rag_doc` `high`, if the best matching section ends mid-sentence, the next section is kept. Chunked 8k `high` asked sentence **98.7% → 100%**. Save **61.3% → 57.5%**.
 - **0.7.12 keeps the asked section** — on `rag_doc`, repetition no longer drops the section the question points at in favor of a later near-copy. Chunked 8k `high` anchor **95.2% → 98.7%** at **61.3%** save.
@@ -57,7 +58,7 @@ out = cm.compress(messages, token_budget=2000, return_stats=True)
 print(out.stats.token_savings_pct, out.stats.stages_run)
 ```
 
-Pass **`return_stats=True`** for `CompressionResult` (`messages`, token counts, stages). Default **`compression="medium"`**; **`token_budget`** enables the budget stage.
+Pass **`return_stats=True`** for `CompressionResult` (`messages`, token counts, stages). Chat defaults to **`compression="low"`**. `rag_doc` and `agent` default to **`medium`**. **`token_budget`** enables the budget stage.
 
 ## Fidelity tradeoffs (0.6.14 study)
 
@@ -82,7 +83,7 @@ Typical chat (median fact loss): **0%** on `low`/`medium`, **33%** on `high`. Ag
 
 ### Which preset to start with
 
-The library default is still **`medium`**. Pass `compression=` for the job in front of you.
+`ContextManager(type="chat")` defaults to **`low`**. `rag_doc` and `agent` default to **`medium`**. Pass `compression=` to override.
 
 | Job | Start with | What the studies show |
 |-----|------------|------------------------|
@@ -90,7 +91,7 @@ The library default is still **`medium`**. Pass `compression=` for the job in fr
 | **Pasted chapter or article** (`type="rag_doc"`) | `medium` | A pasted 8k chapter saves **55.5%** and keeps the asked sentence, the numbers, and the names. |
 | **Smallest prompt** | `high` | A pasted 8k chapter saves **95.2%**. On chat it drops about **45%** of critical facts. Use it when size matters more than the middle of the thread. |
 
-`recommend_preset()` still returns the mildest preset that fits a token budget. It does not change this starting point.
+`recommend_preset()` still returns the mildest preset that fits a token budget. Chat starts on `low`; that method does not change the starting point.
 
 ### Study summary and methodology
 
@@ -157,7 +158,7 @@ print(result.messages[0]["content"])
 print(result.stats.token_savings_pct, result.stats.stages_run)
 ```
 
-Default **`compression` is `"medium"`** (adds recency). Passing **`token_budget=<int>`** turns on **budget**.
+On chat, default **`compression` is `"low"`**. Pass `compression="medium"` to add recency. Passing **`token_budget=<int>`** turns on **budget**.
 
 ```python
 result = cm.compress(messages, token_budget=2000, return_stats=True)
@@ -348,7 +349,7 @@ See [`ROADMAP.md`](https://github.com/Taha-azizi/contextpress/blob/dev/ROADMAP.m
 
 ## Compression presets and custom stages
 
-**Presets** (`low` / `medium` / `high`, default **`medium`**) control how many NLP stages run. Aliases: `light`→low, `med`/`mid`→medium, `max`→high.
+**Presets** (`low` / `medium` / `high`) control how many NLP stages run. Chat defaults to **`low`**. `rag_doc` and `agent` default to **`medium`**. Aliases: `light`→low, `med`/`mid`→medium, `max`→high.
 
 | Preset | Non-budget stages enabled |
 |--------|-----------------------------|
@@ -363,8 +364,8 @@ Presets are **merged with the context profile** (for example, **resolution**, **
 ```python
 from contextpress import ContextManager
 
-# Default strength is medium
-cm = ContextManager(type="chat", compression="medium")
+# Chat defaults to low. Pass compression="medium" to add recency.
+cm = ContextManager(type="chat")
 
 # Per-call preset
 out = cm.compress(messages, token_budget=4000, compression="high")
@@ -476,10 +477,11 @@ Long chat histories inflate token usage, bury important facts (lost-in-the-middl
 
 ## Project status
 
-> **Actively stabilizing.** **0.6.x and 0.7.x are stable for Tier 1** (deterministic, offline NLP — no LLM required). Current release: **0.7.15** (budget never rewrites your own `Kept names:` text).
+> **Actively stabilizing.** **0.6.x, 0.7.x, and 0.8.x are stable for Tier 1** (deterministic, offline NLP — no LLM required). Current release: **0.8.0** (chat defaults to `low`).
 >
 > - Tier 1 (`low` / `medium` / `high`) is the supported product surface. Behavior is covered by tests; numbers above come from the current fidelity corpus.
 > - **0.7.x** is the long-prose series: `rag_doc` fidelity and measurement, not new compression stages.
+> - **0.8.x** is chat facts. **0.8.0** changes the chat default to `low`.
 > - **PRs are welcome**, but expect a review cycle of **2–4 weeks**. Need something sooner? **Fork** and iterate on your timeline.
 > - **License:** [Apache 2.0](https://github.com/Taha-azizi/contextpress/blob/dev/LICENSE) — no warranty, no liability. See §7 and §8 of the license for the legal text.
 >

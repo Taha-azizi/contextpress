@@ -24,7 +24,7 @@ def test_compress_with_stats_returns_result():
     assert result.stats.turns_after <= result.stats.turns_before
     assert result.stats.tokens_before >= result.stats.tokens_after
     assert result.stats.tokens_saved >= 0
-    assert result.stats.compression_level == "medium"
+    assert result.stats.compression_level == "low"
     assert result.stats.context_type == "chat"
     assert result.stats.token_budget == 120
     assert "filler" in result.stats.stages_run

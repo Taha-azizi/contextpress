@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Narrative release notes (including **0.6.13**): [`RELEASES.md`](RELEASES.md).
 
+## [0.8.0] - 2026-12-25
+
+- **Chat default** — `ContextManager(type="chat")` now defaults to `low`. `rag_doc` and `agent` still default to `medium`. Passing `compression="medium"` or `compression="high"` still works, and chat `medium` / `high` behavior is unchanged.
+- **Docs** — the README, the preset guide, and `recommend_preset` say the chat default is `low`.
+- **Study** — the 222-item study was not rerun. Chat `medium` and `high` did not change. The new default keeps the current chat `low` numbers: about **5.9%** save and **1.6%** fact loss.
+
 ## [0.7.15] - 2026-12-24
 
 - **Fix** — 0.7.14 treated any turn containing `Kept names:` or `Kept figures:` as a pin turn, in every profile. Under a token budget it could cut a list or a question you wrote yourself. Budget now protects and shortens only the pin lines the pipeline appended.

@@ -2,7 +2,7 @@
 
 Versions are **[SemVer](https://semver.org/)**. The canonical changelog is [`CHANGELOG.md`](CHANGELOG.md). This file is the GitHub-style narrative for maintainers cutting tags.
 
-**Current package version:** `0.7.15`
+**Current package version:** `0.8.0`
 
 Sources that must match before a PyPI upload (CI runs `python scripts/check_version.py`):
 
@@ -16,6 +16,25 @@ Sources that must match before a PyPI upload (CI runs `python scripts/check_vers
 | PyPI | `pip index versions contextpress` |
 
 Do not retag `main`/`dev` from a machine that has not verified the table above.
+
+---
+
+## 0.8.0 — 2026-12-25
+
+### Why this release
+
+On the 222-item study, chat `medium` saves **23.5%** and loses **22.6%** of critical facts. Chat `low` saves **5.9%** and loses **1.6%**. The docs already said to start chat on `low`. The library default now matches that.
+
+### Changes
+
+- `ContextManager(type="chat")` defaults to `low`.
+- `rag_doc` and `agent` keep their current defaults.
+- `compression="medium"` and `compression="high"` still work. Chat `medium` and `high` behavior is unchanged.
+- README, the preset guide, and `recommend_preset` say the chat default is `low`.
+
+The 222-item study was not rerun. Chat `medium` and `high` did not change.
+
+Tag: `v0.8.0`
 
 ---
 
