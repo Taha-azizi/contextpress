@@ -8,8 +8,7 @@ _NAME = re.compile(r"(?<![A-Za-z])[A-Z][a-z]+(?:[ \t]+[A-Z][a-z]+)+(?![A-Za-z])"
 _WS = re.compile(r"\s+")
 # Capitalized only because a sentence started. "The Thing" and "As Mars"
 # are not names. A real name that starts a sentence, "Ada Lovelace", stays.
-_SENTENCE_OPENERS = frozenset(
-    """
+_SENTENCE_OPENERS = frozenset("""
     The A An As At By For From In Into Of On Onto Over To With Without
     After Before About Against Among Between Through During Under Upon Within
     This That These Those It He She We They You
@@ -17,8 +16,7 @@ _SENTENCE_OPENERS = frozenset(
     Where What Which Who Whom Whose Why How
     There Here Then Thus Hence Also Still Even Just Only Not
     His Her Their Our My Your Its
-    """.split()
-)
+    """.split())
 _SKIP_BEFORE = frozenset(" \t\"'“”‘’«»([")
 _SENTENCE_END = frozenset(".!?")
 
