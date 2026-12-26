@@ -2,7 +2,7 @@
 
 Versions are **[SemVer](https://semver.org/)**. The canonical changelog is [`CHANGELOG.md`](CHANGELOG.md). This file is the GitHub-style narrative for maintainers cutting tags.
 
-**Current package version:** `0.8.0`
+**Current package version:** `0.8.1`
 
 Sources that must match before a PyPI upload (CI runs `python scripts/check_version.py`):
 
@@ -16,6 +16,23 @@ Sources that must match before a PyPI upload (CI runs `python scripts/check_vers
 | PyPI | `pip index versions contextpress` |
 
 Do not retag `main`/`dev` from a machine that has not verified the table above.
+
+---
+
+## 0.8.1 — 2026-12-26
+
+### Why this release
+
+The name regex treated any two capitalized words as a name. At the start of a sentence that catches pairs such as `The Thing` and `As Mars`, and those pairs were pinned back onto `rag_doc` `medium` and `high`.
+
+### Changes
+
+- Sentence-start pairs whose first word is an opener are not names, unless the same pair also appears mid-sentence.
+- A real name at the start of a sentence, such as `Ada Lovelace`, is still pinned.
+- Name and number caps are unchanged.
+- Chunked 8k `high` save **57.5% → 57.7%**. Names and the asked sentence stay **100%**.
+
+Tag: `v0.8.1`
 
 ---
 

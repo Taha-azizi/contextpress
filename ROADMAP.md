@@ -80,8 +80,9 @@ The library default for chat is `low`. Chat `medium` and `high` stay available.
 | Version | Focus |
 |---------|--------|
 | **0.8.0** | `ContextManager(type="chat")` defaults to `low`. `rag_doc` and `agent` stay on `medium`. Chat `low` keeps about **5.9%** save and **1.6%** fact loss. |
+| **0.8.1** | Stop pinning sentence-start pairs such as `The Thing` and `As Mars`. Chunked 8k `high` save **57.5% → 57.7%**. Names stay **100%**. |
 
-Later patches, only after 0.8.0: stop pinning sentence-start pairs; a small answer-quality check on the long-prose questions. Do not raise the name or number caps again.
+Later: a small answer-quality check on the long-prose questions. Do not raise the name or number caps again.
 
 Stay classical-NLP-first; keep optional LLM extras optional.
 

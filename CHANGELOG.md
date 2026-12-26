@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Narrative release notes (including **0.6.13**): [`RELEASES.md`](RELEASES.md).
 
+## [0.8.1] - 2026-12-26
+
+- **Names** — a capitalized pair that appears only at the start of a sentence, and whose first word is a sentence opener, is not a name. `The Thing` and `As Mars` are not pinned. `Ada Lovelace` still is, including at the start of a sentence. The same rule is what the long-prose study counts.
+- **Measured** — chunked 8k `high` save **57.5% → 57.7%**, names still **100%**, asked sentence still **100%**. Chunked 8k `low` names **96.6% → 97.0%**. Name and number caps are unchanged.
+
 ## [0.8.0] - 2026-12-25
 
 - **Chat default** — `ContextManager(type="chat")` now defaults to `low`. `rag_doc` and `agent` still default to `medium`. Passing `compression="medium"` or `compression="high"` still works, and chat `medium` / `high` behavior is unchanged.
