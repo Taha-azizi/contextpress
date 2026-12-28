@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Narrative release notes (including **0.6.13**): [`RELEASES.md`](RELEASES.md).
 
+## [0.8.2] - 2026-12-27
+
+- **Study** — the long-prose report now records whether the asked sentence is still one span, with any numbers inside it. Anchor-word retention can stay at 100% after that sentence is rewritten.
+- **Filler** — a filler word is no longer stripped out of a hyphenated compound. `well-known` stays `well-known`.
+- **Measured** — asked sentence kept is **100%** at 2k and 8k. At 20k it is **80%**: filler removes `so` from the Frankenstein and Tale of Two Cities anchors. Anchor words stay **100%**. Chunked 8k `high` save stays **57.7%**.
+
 ## [0.8.1] - 2026-12-26
 
 - **Names** — a capitalized pair that appears only at the start of a sentence, and whose first word is a sentence opener, is not a name. `The Thing` and `As Mars` are not pinned. `Ada Lovelace` still is, including at the start of a sentence. The same rule is what the long-prose study counts.

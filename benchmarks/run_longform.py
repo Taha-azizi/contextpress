@@ -93,12 +93,10 @@ _END = re.compile(r"\*\*\*\s*END OF (?:THE|THIS) PROJECT GUTENBERG EBOOK", re.I)
 _SENT = re.compile(r"(?<=[.!?])\s+")
 _NUM = re.compile(r"\b(?:\d{4}-\d{2}-\d{2}|\d+\.\d+(?:\.\d+)*|\d{3,})\b")
 _WORD = re.compile(r"[A-Za-z]{5,}")
-_STOP = frozenset(
-    """
+_STOP = frozenset("""
     about above after again against their there these those which while
     would could should other every being under where those shall might
-    """.split()
-)
+    """.split())
 
 SYSTEM = (
     "You answer from the supplied passage only. "
@@ -275,6 +273,25 @@ def _messages(passage: str, question: str, *, packing: str, enc: Any) -> list[di
     return msgs
 
 
+_SECTION_LABEL = re.compile(r"(?im)^SECTION \d+:\s*")
+_SPACE = re.compile(r"\s+")
+
+
+def _fold_for_sentence(text: str) -> str:
+    """Lowercase, drop Gutenberg italics marks, and ignore chunk labels."""
+    folded = _SECTION_LABEL.sub(" ", text.lower().replace("_", " "))
+    return _SPACE.sub(" ", folded).strip()
+
+
+def asked_sentence_kept(anchor: str, body: str) -> bool:
+    """True when the asked sentence is still one span, with its own numbers."""
+    hay = _fold_for_sentence(body)
+    needle = _fold_for_sentence(anchor)
+    if not needle or needle not in hay:
+        return False
+    return all(num in body for num in _NUM.findall(anchor))
+
+
 def _whole_word_hits(words: list[str], text: str) -> int:
     if not words:
         return 0
@@ -363,6 +380,7 @@ def _run_one(
             else None
         ),
         "question_intact": q_out == question,
+        "asked_sentence_kept": asked_sentence_kept(anchor, out_body),
         "system_intact": (result.messages[0].get("content") if result.messages else "") == SYSTEM,
     }
 
@@ -467,6 +485,18 @@ def _stage_table(rows: list[dict[str, Any]]) -> list[str]:
     return lines
 
 
+def _sentence_rate(rows: list[dict[str, Any]], packing: str, length: str, preset: str) -> str:
+    sub = [
+        r
+        for r in rows
+        if r["packing"] == packing and r["length"] == length and r["preset"] == preset
+    ]
+    if not sub:
+        return "—"
+    kept = sum(1 for r in sub if r.get("asked_sentence_kept"))
+    return f"{kept}/{len(sub)}"
+
+
 def _findings(rows: list[dict[str, Any]]) -> list[str]:
     """Short reading of the tables. Numbers come from the same rows as the tables."""
 
@@ -523,6 +553,13 @@ def _findings(rows: list[dict[str, Any]]) -> list[str]:
         f"  Passage numbers kept are {_fmt(ch8h['mean_numbers'], '%')} at 8k and "
         f"{_fmt(ch20h['mean_numbers'], '%')} at 20k.",
         "  Dropped figures and names are pinned back onto the compressed turn.",
+        "- **Asked-sentence retention is stricter than anchor words.**",
+        "  Chunked `high` keeps the asked sentence as one span on "
+        f"**{_sentence_rate(rows, 'chunked', '2k', 'high')}** at 2k, "
+        f"**{_sentence_rate(rows, 'chunked', '8k', 'high')}** at 8k, and "
+        f"**{_sentence_rate(rows, 'chunked', '20k', 'high')}** at 20k.",
+        "  The 20k misses are Frankenstein and A Tale of Two Cities: filler",
+        "  removes `so` from the asked sentence. The content words stay.",
         "- **Use this corpus for a pasted chapter, and the 222-item study for chat.**",
         "  On a pasted chapter, `low` is still about 6%. `medium` and `high`",
         "  now cut inside that one turn. Chunked `high` is still a middle-cut.",
@@ -558,7 +595,9 @@ def _write_report(
         "5. Record token savings, wall time, whether the question and system turn",
         "   are byte-identical, **anchor-word retention** (content words of length",
         "   ≥ 5 from the anchor sentence, whole-word match in the compressed",
-        "   passage), and **number retention** (unique 3+ digit numbers, decimals,",
+        "   passage), **asked-sentence retention** (the anchor sentence still",
+        "   present as one span, with any numbers that sit in that sentence),",
+        "   and **number retention** (unique 3+ digit numbers, decimals,",
         "   and ISO dates from the full passage).",
         "",
         "Full source text is not committed (`benchmarks/data/` is gitignored).",
@@ -594,7 +633,8 @@ def _write_report(
             "**adjusted save** (`token save − information loss`).",
             "Information loss pools the asked sentence (filler words excluded),",
             "numbers, and same-line two-word names. Anchor and number columns",
-            "are the parts of that loss.",
+            "are the parts of that loss. **Sentence kept** is stricter than",
+            "anchor words: the asked sentence must still be one span.",
             "",
         ]
     )
@@ -616,9 +656,9 @@ def _write_report(
                 "",
                 (
                     "| length | preset | n | token save | info loss | adjusted save "
-                    "| anchor kept | numbers kept | names kept |"
+                    "| anchor kept | sentence kept | numbers kept | names kept |"
                 ),
-                "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+                "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
             ]
         )
         for length, _n in LENGTHS:
@@ -651,9 +691,13 @@ def _write_report(
                 )
                 name_pct = pooled_loss(sub, (("names_retained", "names_total"),))
                 names_kept_pct = None if name_pct is None else round(100.0 - name_pct, 1)
+                sentence = _fmt(
+                    _mean([100.0 if r.get("asked_sentence_kept") else 0.0 for r in sub]),
+                    "%",
+                )
                 row = (
                     f"| {length} | `{preset}` | {len(sub)} | {save_s} | {loss_s} | "
-                    f"{combo_s} | {anchor} | {numbers} | {_fmt(names_kept_pct, '%')} |"
+                    f"{combo_s} | {anchor} | {sentence} | {numbers} | {_fmt(names_kept_pct, '%')} |"
                 )
                 lines.append(row)
 
@@ -739,7 +783,10 @@ def _write_report(
             "  similarity to the question is at least 0.3, plus a four-sentence",
             "  lead. **Monolith `high`** keeps that relevant set and a",
             "  two-sentence lead. Dropped numbers and names are pinned back onto that turn.",
-            "- **Anchor retention** checks the sentence the question points at.",
+            "- **Anchor retention** checks content words from the sentence the",
+            "  question points at. Those words can survive after the sentence",
+            "  itself is gone. **Sentence kept** requires that sentence as one",
+            "  span, plus any numbers inside it.",
             "  **Number retention** checks the whole passage, including sections",
             "  the preset is allowed to summarize or drop.",
             "- This is still not an LLM answer-quality judge. It measures tokens",

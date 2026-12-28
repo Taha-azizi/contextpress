@@ -2,7 +2,7 @@
 
 Versions are **[SemVer](https://semver.org/)**. The canonical changelog is [`CHANGELOG.md`](CHANGELOG.md). This file is the GitHub-style narrative for maintainers cutting tags.
 
-**Current package version:** `0.8.1`
+**Current package version:** `0.8.2`
 
 Sources that must match before a PyPI upload (CI runs `python scripts/check_version.py`):
 
@@ -16,6 +16,22 @@ Sources that must match before a PyPI upload (CI runs `python scripts/check_vers
 | PyPI | `pip index versions contextpress` |
 
 Do not retag `main`/`dev` from a machine that has not verified the table above.
+
+---
+
+## 0.8.2 — 2026-12-27
+
+### Why this release
+
+Anchor-word retention was **100%** on the long-prose headline, and that did not show whether the asked sentence was still intact. The new check found one real rewrite: filler turned `well-known` into `-known`.
+
+### Changes
+
+- Long-prose study reports **sentence kept** beside anchor words.
+- Filler leaves hyphenated compounds alone.
+- Asked sentence kept: **100%** at 2k and 8k, **80%** at 20k. The 20k misses are filler removing `so`. Anchor words stay **100%**.
+
+Tag: `v0.8.2`
 
 ---
 

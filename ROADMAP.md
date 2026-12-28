@@ -81,8 +81,9 @@ The library default for chat is `low`. Chat `medium` and `high` stay available.
 |---------|--------|
 | **0.8.0** | `ContextManager(type="chat")` defaults to `low`. `rag_doc` and `agent` stay on `medium`. Chat `low` keeps about **5.9%** save and **1.6%** fact loss. |
 | **0.8.1** | Stop pinning sentence-start pairs such as `The Thing` and `As Mars`. Chunked 8k `high` save **57.5% → 57.7%**. Names stay **100%**. |
+| **0.8.2** | Long-prose study checks that the asked sentence is still one span. Filler no longer breaks `well-known`. Sentence kept **100%** at 8k, **80%** at 20k. |
 
-Later: a small answer-quality check on the long-prose questions. Do not raise the name or number caps again.
+Do not raise the name or number caps again.
 
 Stay classical-NLP-first; keep optional LLM extras optional.
 

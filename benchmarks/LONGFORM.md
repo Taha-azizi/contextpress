@@ -18,7 +18,9 @@ The 222-item fidelity report is still the chat/agent headline ([`INFO_FIDELITY.m
 5. Record token savings, wall time, whether the question and system turn
    are byte-identical, **anchor-word retention** (content words of length
    ≥ 5 from the anchor sentence, whole-word match in the compressed
-   passage), and **number retention** (unique 3+ digit numbers, decimals,
+   passage), **asked-sentence retention** (the anchor sentence still
+   present as one span, with any numbers that sit in that sentence),
+   and **number retention** (unique 3+ digit numbers, decimals,
    and ISO dates from the full passage).
 
 Full source text is not committed (`benchmarks/data/` is gitignored).
@@ -61,36 +63,37 @@ Every row reports **token save**, **information loss**, and
 **adjusted save** (`token save − information loss`).
 Information loss pools the asked sentence (filler words excluded),
 numbers, and same-line two-word names. Anchor and number columns
-are the parts of that loss.
+are the parts of that loss. **Sentence kept** is stricter than
+anchor words: the asked sentence must still be one span.
 
 
 ### Chunked passage (`rag_doc` retrieval context)
 
-| length | preset | n | token save | info loss | adjusted save | anchor kept | numbers kept | names kept |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2k | `low` | 12 | 3.9% | 0.0% | 3.9% | 100.0% | 100.0% | 100.0% |
-| 2k | `medium` | 12 | 11.9% | 0.0% | 11.9% | 100.0% | 100.0% | 100.0% |
-| 2k | `high` | 12 | 33.0% | 0.0% | 33.0% | 100.0% | 100.0% | 100.0% |
-| 8k | `low` | 12 | 7.0% | 1.5% | 5.6% | 100.0% | 100.0% | 97.0% |
-| 8k | `medium` | 12 | 16.2% | 0.0% | 16.2% | 100.0% | 100.0% | 100.0% |
-| 8k | `high` | 12 | 57.7% | 0.0% | 57.7% | 100.0% | 100.0% | 100.0% |
-| 20k | `low` | 10 | 6.1% | 0.1% | 6.0% | 100.0% | 100.0% | 99.8% |
-| 20k | `medium` | 10 | 21.9% | 0.0% | 21.9% | 100.0% | 100.0% | 100.0% |
-| 20k | `high` | 10 | 76.6% | 0.0% | 76.6% | 100.0% | 100.0% | 100.0% |
+| length | preset | n | token save | info loss | adjusted save | anchor kept | sentence kept | numbers kept | names kept |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2k | `low` | 12 | 3.8% | 0.0% | 3.8% | 100.0% | 100.0% | 100.0% | 100.0% |
+| 2k | `medium` | 12 | 11.9% | 0.0% | 11.9% | 100.0% | 100.0% | 100.0% | 100.0% |
+| 2k | `high` | 12 | 33.0% | 0.0% | 33.0% | 100.0% | 100.0% | 100.0% | 100.0% |
+| 8k | `low` | 12 | 7.0% | 1.5% | 5.6% | 100.0% | 100.0% | 100.0% | 97.0% |
+| 8k | `medium` | 12 | 16.2% | 0.0% | 16.2% | 100.0% | 100.0% | 100.0% | 100.0% |
+| 8k | `high` | 12 | 57.7% | 0.0% | 57.7% | 100.0% | 100.0% | 100.0% | 100.0% |
+| 20k | `low` | 10 | 6.1% | 0.1% | 6.0% | 100.0% | 80.0% | 100.0% | 99.8% |
+| 20k | `medium` | 10 | 21.9% | 0.0% | 21.9% | 100.0% | 80.0% | 100.0% | 100.0% |
+| 20k | `high` | 10 | 76.6% | 0.0% | 76.6% | 100.0% | 80.0% | 100.0% | 100.0% |
 
 ### Single pasted passage (monolith)
 
-| length | preset | n | token save | info loss | adjusted save | anchor kept | numbers kept | names kept |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2k | `low` | 12 | 6.1% | 0.0% | 6.1% | 100.0% | 100.0% | 100.0% |
-| 2k | `medium` | 12 | 53.0% | 0.0% | 53.0% | 100.0% | 100.0% | 100.0% |
-| 2k | `high` | 12 | 88.7% | 0.0% | 88.7% | 100.0% | 100.0% | 100.0% |
-| 8k | `low` | 12 | 6.1% | 0.1% | 5.9% | 100.0% | 100.0% | 99.7% |
-| 8k | `medium` | 12 | 55.7% | 0.0% | 55.7% | 100.0% | 100.0% | 100.0% |
-| 8k | `high` | 12 | 95.5% | 0.0% | 95.5% | 100.0% | 100.0% | 100.0% |
-| 20k | `low` | 10 | 6.9% | 0.1% | 6.8% | 100.0% | 100.0% | 99.8% |
-| 20k | `medium` | 10 | 56.0% | 0.0% | 56.0% | 100.0% | 100.0% | 100.0% |
-| 20k | `high` | 10 | 97.4% | 0.0% | 97.4% | 100.0% | 100.0% | 100.0% |
+| length | preset | n | token save | info loss | adjusted save | anchor kept | sentence kept | numbers kept | names kept |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2k | `low` | 12 | 6.1% | 0.0% | 6.1% | 100.0% | 100.0% | 100.0% | 100.0% |
+| 2k | `medium` | 12 | 53.0% | 0.0% | 53.0% | 100.0% | 100.0% | 100.0% | 100.0% |
+| 2k | `high` | 12 | 88.7% | 0.0% | 88.7% | 100.0% | 100.0% | 100.0% | 100.0% |
+| 8k | `low` | 12 | 6.1% | 0.1% | 5.9% | 100.0% | 100.0% | 100.0% | 99.7% |
+| 8k | `medium` | 12 | 55.7% | 0.0% | 55.7% | 100.0% | 100.0% | 100.0% | 100.0% |
+| 8k | `high` | 12 | 95.5% | 0.0% | 95.5% | 100.0% | 100.0% | 100.0% | 100.0% |
+| 20k | `low` | 10 | 6.9% | 0.1% | 6.8% | 100.0% | 80.0% | 100.0% | 99.8% |
+| 20k | `medium` | 10 | 56.0% | 0.0% | 56.0% | 100.0% | 80.0% | 100.0% | 100.0% |
+| 20k | `high` | 10 | 97.4% | 0.0% | 97.4% | 100.0% | 80.0% | 100.0% | 100.0% |
 
 ## Where the tokens go (chunked, mean tokens removed per stage)
 
@@ -102,15 +105,15 @@ stay off on this profile.
 
 | length | preset | structure | filler | repetition | trim | recency |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2k | `low` | 0.0 | 78.3 | 0.0 | 0.0 | 0.0 |
-| 2k | `medium` | 0.0 | 78.3 | 0.0 | 0.0 | 165.3 |
-| 2k | `high` | 0.0 | 78.3 | 0.0 | 529.2 | 83.8 |
-| 8k | `low` | 0.0 | 413.5 | 149.3 | 0.0 | 0.0 |
-| 8k | `medium` | 0.0 | 413.5 | 149.3 | 0.0 | 761.6 |
-| 8k | `high` | 0.0 | 413.5 | 149.3 | 3932.0 | 253.0 |
-| 20k | `low` | 0.0 | 1218.2 | 0.0 | 0.0 | 0.0 |
-| 20k | `medium` | 0.0 | 1218.2 | 0.0 | 0.0 | 3204.0 |
-| 20k | `high` | 0.0 | 1218.2 | 0.0 | 13695.0 | 408.9 |
+| 2k | `low` | 0.0 | 76.7 | 0.0 | 0.0 | 0.0 |
+| 2k | `medium` | 0.0 | 76.7 | 0.0 | 0.0 | 165.3 |
+| 2k | `high` | 0.0 | 76.7 | 0.0 | 529.2 | 83.8 |
+| 8k | `low` | 0.0 | 412.9 | 149.3 | 0.0 | 0.0 |
+| 8k | `medium` | 0.0 | 412.9 | 149.3 | 0.0 | 761.7 |
+| 8k | `high` | 0.0 | 412.9 | 149.3 | 3932.2 | 253.0 |
+| 20k | `low` | 0.0 | 1217.0 | 0.0 | 0.0 | 0.0 |
+| 20k | `medium` | 0.0 | 1217.0 | 0.0 | 0.0 | 3204.6 |
+| 20k | `high` | 0.0 | 1217.0 | 0.0 | 13696.0 | 408.8 |
 
 ## Fiction vs nonfiction (chunked, 8k tokens)
 
@@ -150,7 +153,7 @@ mostly do not. `medium` and `high` no longer stay on this row.
   with anchor 100.0%. `high` keeps a two-sentence lead plus matches. Passage numbers
   are 100.0% at 20k.
 - **Chunk the passage and `medium` starts to move, with a wide spread.**
-  Quote the median: chunked `medium` is **5.8%** / **10.6%** / **12.3%** at 2k / 8k / 20k (means 11.9%, 16.2%, 21.9%; sd 26.2 at 20k). A few works where the question
+  Quote the median: chunked `medium` is **5.8%** / **10.5%** / **12.3%** at 2k / 8k / 20k (means 11.9%, 16.2%, 21.9%; sd 26.2 at 20k). A few works where the question
   misses most sections pull the mean up. Anchor words stay high (100.0% at 20k). Whole-passage numbers
   are 100.0% after off-query
   sections are shortened.
@@ -164,6 +167,10 @@ mostly do not. `medium` and `high` no longer stay on this row.
   Anchor retention is 100.0% at 2k, 100.0% at 8k, and 100.0% at 20k.
   Passage numbers kept are 100.0% at 8k and 100.0% at 20k.
   Dropped figures and names are pinned back onto the compressed turn.
+- **Asked-sentence retention is stricter than anchor words.**
+  Chunked `high` keeps the asked sentence as one span on **12/12** at 2k, **12/12** at 8k, and **8/10** at 20k.
+  The 20k misses are Frankenstein and A Tale of Two Cities: filler
+  removes `so` from the asked sentence. The content words stay.
 - **Use this corpus for a pasted chapter, and the 222-item study for chat.**
   On a pasted chapter, `low` is still about 6%. `medium` and `high`
   now cut inside that one turn. Chunked `high` is still a middle-cut.
@@ -179,7 +186,10 @@ mostly do not. `medium` and `high` no longer stay on this row.
   similarity to the question is at least 0.3, plus a four-sentence
   lead. **Monolith `high`** keeps that relevant set and a
   two-sentence lead. Dropped numbers and names are pinned back onto that turn.
-- **Anchor retention** checks the sentence the question points at.
+- **Anchor retention** checks content words from the sentence the
+  question points at. Those words can survive after the sentence
+  itself is gone. **Sentence kept** requires that sentence as one
+  span, plus any numbers inside it.
   **Number retention** checks the whole passage, including sections
   the preset is allowed to summarize or drop.
 - This is still not an LLM answer-quality judge. It measures tokens

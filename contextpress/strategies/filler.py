@@ -249,11 +249,11 @@ ACKNOWLEDGEMENT_PHRASES = [
 def _build_filler_pattern() -> re.Pattern[str]:
     pattern_parts: list[str] = []
     for phrase in sorted(FILLER_PHRASES, key=len, reverse=True):
-        pattern_parts.append(rf"\b{re.escape(phrase)}\b")
+        pattern_parts.append(rf"(?<![A-Za-z0-9-]){re.escape(phrase)}(?![A-Za-z0-9-])")
     for w in FILLER_WORDS_STANDALONE:
-        pattern_parts.append(rf"\b{re.escape(w)}\b")
+        pattern_parts.append(rf"(?<![A-Za-z0-9-]){re.escape(w)}(?![A-Za-z0-9-])")
     # "just" but not when introducing "just in time"
-    pattern_parts.append(r"\bjust\b(?!\s+in\s+time)")
+    pattern_parts.append(r"(?<![A-Za-z0-9-])just(?![A-Za-z0-9-])(?!\s+in\s+time)")
     return re.compile("|".join(pattern_parts), re.IGNORECASE)
 
 
