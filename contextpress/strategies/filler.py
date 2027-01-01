@@ -246,11 +246,15 @@ ACKNOWLEDGEMENT_PHRASES = [
 ]
 
 
-def _build_filler_pattern() -> re.Pattern[str]:
+def _build_filler_pattern(*, drop_so: bool = True) -> re.Pattern[str]:
     pattern_parts: list[str] = []
     for phrase in sorted(FILLER_PHRASES, key=len, reverse=True):
         pattern_parts.append(rf"(?<![A-Za-z0-9-]){re.escape(phrase)}(?![A-Za-z0-9-])")
     for w in FILLER_WORDS_STANDALONE:
+        # In prose, "so" intensifies the next word ("so gentle") or opens a
+        # sentence the question may quote. Chat still treats it as filler.
+        if not drop_so and w == "so":
+            continue
         pattern_parts.append(rf"(?<![A-Za-z0-9-]){re.escape(w)}(?![A-Za-z0-9-])")
     # "just" but not when introducing "just in time"
     pattern_parts.append(r"(?<![A-Za-z0-9-])just(?![A-Za-z0-9-])(?!\s+in\s+time)")
@@ -258,6 +262,7 @@ def _build_filler_pattern() -> re.Pattern[str]:
 
 
 _FILLER_RE = _build_filler_pattern()
+_FILLER_RE_DOC = _build_filler_pattern(drop_so=False)
 
 # Keep "actually" when it starts a phrase like "actually, no" (per spec).
 _ACTUALLY_NO = re.compile(r"^\s*actually\s*,\s*no\b", re.IGNORECASE)
@@ -284,11 +289,12 @@ def _cleanup_after_filler(text: str) -> str:
     return s
 
 
-def _remove_fillers_text(text: str) -> str:
+def _remove_fillers_text(text: str, *, drop_so: bool = True) -> str:
     if _ACTUALLY_NO.match(text):
         return text
     # do not strip "actually" in "actually, no"
-    s = _FILLER_RE.sub("", text)
+    pattern = _FILLER_RE if drop_so else _FILLER_RE_DOC
+    s = pattern.sub("", text)
     if s == text:
         return text
     return _cleanup_after_filler(s)
@@ -344,7 +350,7 @@ class FillerStrategy(BaseStrategy):
                 if turn.role == "assistant" and _is_acknowledgement_only(text):
                     continue  # drop turn
 
-            new_text = _remove_fillers_text(text)
+            new_text = _remove_fillers_text(text, drop_so=self.conv_type != "rag_doc")
             if not new_text.strip():
                 # Never drop user turns entirely (filler-only user messages stay).
                 if turn.role == "user":
@@ -365,7 +371,7 @@ class FillerStrategy(BaseStrategy):
 
     def _apply_fillers_only(self, turn: Turn) -> Turn | None:
         text = extract_text_for_processing(turn)
-        new_text = _remove_fillers_text(text)
+        new_text = _remove_fillers_text(text, drop_so=False)
         if not new_text.strip():
             return None
         if new_text != text:

@@ -2,7 +2,7 @@
 
 Versions are **[SemVer](https://semver.org/)**. The canonical changelog is [`CHANGELOG.md`](CHANGELOG.md). This file is the GitHub-style narrative for maintainers cutting tags.
 
-**Current package version:** `0.8.2`
+**Current package version:** `0.8.3`
 
 Sources that must match before a PyPI upload (CI runs `python scripts/check_version.py`):
 
@@ -16,6 +16,22 @@ Sources that must match before a PyPI upload (CI runs `python scripts/check_vers
 | PyPI | `pip index versions contextpress` |
 
 Do not retag `main`/`dev` from a machine that has not verified the table above.
+
+---
+
+## 0.8.3 — 2027-01-01
+
+### Why this release
+
+0.8.2 found that filler removed `so` from the asked sentence on two 20k works. The content words stayed, and the sentence did not.
+
+### Changes
+
+- `rag_doc` filler keeps `so`. Chat and agent still strip it.
+- Asked sentence kept **80% → 100%** at 20k. Anchor words stay **100%**.
+- Pasted 8k `low` save **6.1% → 5.9%**. Chunked 8k `high` save stays **57.7%**.
+
+Tag: `v0.8.3`
 
 ---
 

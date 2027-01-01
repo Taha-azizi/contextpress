@@ -558,8 +558,7 @@ def _findings(rows: list[dict[str, Any]]) -> list[str]:
         f"**{_sentence_rate(rows, 'chunked', '2k', 'high')}** at 2k, "
         f"**{_sentence_rate(rows, 'chunked', '8k', 'high')}** at 8k, and "
         f"**{_sentence_rate(rows, 'chunked', '20k', 'high')}** at 20k.",
-        "  The 20k misses are Frankenstein and A Tale of Two Cities: filler",
-        "  removes `so` from the asked sentence. The content words stay.",
+        "  A lower rate means the asked sentence was rewritten or broken.",
         "- **Use this corpus for a pasted chapter, and the 222-item study for chat.**",
         "  On a pasted chapter, `low` is still about 6%. `medium` and `high`",
         "  now cut inside that one turn. Chunked `high` is still a middle-cut.",

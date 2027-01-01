@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Narrative release notes (including **0.6.13**): [`RELEASES.md`](RELEASES.md).
 
+## [0.8.3] - 2027-01-01
+
+- **Filler** — on `rag_doc`, `so` is kept. In prose it intensifies the next word (`so gentle`) or opens a sentence the question may quote. Chat and agent still strip `so`.
+- **Measured** — asked sentence kept **80% → 100%** at 20k. Anchor words stay **100%**. Pasted 8k `low` save **6.1% → 5.9%**. Pasted 8k `medium` save **55.7% → 55.6%**. Chunked 8k `high` save stays **57.7%**.
+
 ## [0.8.2] - 2026-12-27
 
 - **Study** — the long-prose report now records whether the asked sentence is still one span, with any numbers inside it. Anchor-word retention can stay at 100% after that sentence is rewritten.
